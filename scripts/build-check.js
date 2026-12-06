@@ -18,6 +18,7 @@ const requiredFiles = [
   "api/execute.js",
   "lib/number-format.js",
   "lib/validation.js",
+  "lib/wallet-approval.mjs",
   ".env.example"
 ];
 const staticFiles = [
@@ -28,7 +29,8 @@ const staticFiles = [
   "app.js",
   "styles.css",
   "favicon.svg",
-  "lib/number-format.js"
+  "lib/number-format.js",
+  "lib/wallet-approval.mjs"
 ];
 
 const missing = requiredFiles.filter((file) => !fs.existsSync(path.join(root, file)));
@@ -44,6 +46,7 @@ const jsFiles = [
   "api/execute.js",
   "lib/http.js",
   "lib/validation.js",
+  "lib/wallet-approval.mjs",
   "scripts/dev.js"
 ];
 for (const file of jsFiles) {
@@ -52,6 +55,7 @@ for (const file of jsFiles) {
 
 const landing = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app.html"), "utf8");
+const appJs = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const docs = fs.readFileSync(path.join(root, "docs.html"), "utf8");
 const about = fs.readFileSync(path.join(root, "about.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
@@ -74,6 +78,8 @@ for (const [page, requiredText] of [
   [app, 'data-token-icon="input"'],
   [app, 'data-token-icon="output"'],
   [app, 'class="context-disclosure"'],
+  [app, "On-chain data powered by"],
+  [app, 'src="/landing-visuals/coingecko-logo.svg"'],
   [app, 'id="context-address"'],
   [app, "static.datapi.jup.ag/token-icons/"],
   [landing, "static.datapi.jup.ag/token-icons/"],
@@ -92,6 +98,9 @@ for (const [page, requiredText] of [
   if (!page.includes(requiredText)) {
     throw new Error(`Build check failed. Missing page content: ${requiredText}`);
   }
+}
+if (!appJs.includes("signAndSubmitReviewedTransaction({")) {
+  throw new Error("Build check failed. The swap flow must use the tested wallet-approval boundary.");
 }
 if (/\bfaq\b|frequently asked/i.test(docs)) {
   throw new Error("Build check failed. The documentation page must not include FAQ content.");

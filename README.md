@@ -144,6 +144,8 @@ For production, configure these in Vercel Project Settings → Environment Varia
 
 The server-side `/api/coingecko` route requests CoinGecko Pro on-chain token data and token metadata for a supplied Solana mint. Available fields can include price, market cap/FDV, volume, aggregate reserve, top-pool details, verification/score fields, and authority fields. The response includes a fetch timestamp. Missing fields are kept empty; this data is market context, not a transaction simulation or safety verdict.
 
+The app places a linked “On-chain data powered by” CoinGecko attribution beside the returned context, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
+
 ### Jupiter
 
 `/api/order` validates the mint addresses, amount, and wallet address before requesting a Swap API v2 `/order`. The browser reviews the returned unsigned transaction. After explicit user approval and wallet signing, `/api/execute` validates the request shape and forwards the signed transaction and Jupiter request ID to `/execute`. Jupiter's execution response is shown separately from CoinGecko data.

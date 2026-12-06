@@ -1,3 +1,5 @@
+import { signAndSubmitReviewedTransaction } from "./lib/wallet-approval.mjs";
+
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOLANA_RPC = "https://solana-rpc.publicnode.com";
@@ -725,41 +727,47 @@ async function signAndExecute() {
         return;
       }
     }
-    const signed = await signingWallet.signTransaction(transaction);
-    if (!signed?.serialize) throw new Error("The wallet did not return a signed transaction.");
-    if (signed.signatures[walletSignerIndex]?.every((byte) => byte === 0)) {
-      throw new Error("The wallet returned the transaction without a signature. It was not submitted.");
-    }
-    signedTransactionReturned = true;
-    if (currentOrder !== order || walletAddress !== signingAddress || walletProvider !== signingWallet) {
-      throw new Error("The wallet or order changed while approval was open. The signed transaction was not submitted.");
-    }
-    setInlineState(refs.executeState, "Wallet signed. Forwarding the signed transaction to Jupiter for execution.", "loading");
-    const bytes = signed.serialize();
-    let binary = "";
-    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-    }
-    const response = await fetch("/api/execute", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ requestId: order.requestId, signedTransaction: btoa(binary) })
+    await signAndSubmitReviewedTransaction({
+      reviewed: refs.reviewCheckbox.checked,
+      wallet: signingWallet,
+      transaction,
+      isSignerSigned: (signed) => {
+        const signature = signed.signatures?.[walletSignerIndex];
+        return Boolean(signature && signature.some((byte) => byte !== 0));
+      },
+      submit: async (signed) => {
+        signedTransactionReturned = true;
+        if (currentOrder !== order || walletAddress !== signingAddress || walletProvider !== signingWallet) {
+          throw new Error("The wallet or order changed while approval was open. The signed transaction was not submitted.");
+        }
+        setInlineState(refs.executeState, "Wallet signed. Forwarding the signed transaction to Jupiter for execution.", "loading");
+        const bytes = signed.serialize();
+        let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        }
+        const response = await fetch("/api/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ requestId: order.requestId, signedTransaction: btoa(binary) })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          const possiblySubmitted = response.status >= 500 || response.status === 504;
+          throw new Error(possiblySubmitted
+            ? `${result?.error || "Jupiter execution response was unavailable."} Check wallet activity before retrying.`
+            : result?.error || `Jupiter execution failed (${response.status}).`);
+        }
+        if (result?.status !== "Success" || typeof result.signature !== "string") {
+          throw new Error(result?.error || "Jupiter did not report a successful execution. Check wallet activity before retrying.");
+        }
+        refs.executionSuccess.classList.remove("hidden");
+        refs.executionSummary.textContent = `Jupiter returned execution status “${result.status}”. This is reported separately from the token context and quote.`;
+        refs.explorerLink.href = `https://solscan.io/tx/${encodeURIComponent(result.signature)}`;
+        refs.instructionPanel.classList.add("hidden");
+        setInlineState(refs.executeState, "");
+      }
     });
-    const result = await response.json().catch(() => null);
-    if (!response.ok) {
-      const possiblySubmitted = response.status >= 500 || response.status === 504;
-      throw new Error(possiblySubmitted
-        ? `${result?.error || "Jupiter execution response was unavailable."} Check wallet activity before retrying.`
-        : result?.error || `Jupiter execution failed (${response.status}).`);
-    }
-    if (result?.status !== "Success" || typeof result.signature !== "string") {
-      throw new Error(result?.error || "Jupiter did not report a successful execution. Check wallet activity before retrying.");
-    }
-    refs.executionSuccess.classList.remove("hidden");
-    refs.executionSummary.textContent = `Jupiter returned execution status “${result.status}”. This is reported separately from the token context and quote.`;
-    refs.explorerLink.href = `https://solscan.io/tx/${encodeURIComponent(result.signature)}`;
-    refs.instructionPanel.classList.add("hidden");
-    setInlineState(refs.executeState, "");
   } catch (error) {
     if (error?.code === 4001 || /user rejected|user denied|rejected the request/i.test(error?.message ?? "")) {
       setInlineState(refs.executeState, "Wallet approval cancelled. No transaction was submitted by SwapBrief.", "");
