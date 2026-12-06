@@ -114,6 +114,14 @@ The browser never receives provider API keys. The transaction is not sent to `/a
 - `/docs` — product behavior, data sources, limitations, and privacy.
 - `/about` — a short, text-first description of SwapBrief.
 
+## Try a live estimate
+
+1. Open the [swap app](https://swapbrief.vercel.app/app). It starts with **1 SOL → USDC**.
+2. Select **Get quote**. Jupiter returns the current estimated USDC output without requiring a connected wallet.
+3. Connect a wallet and request a fresh quote only if you want to inspect the unsigned transaction and consider signing it.
+
+The estimate is market-dependent and can change; it is not a transaction or a guaranteed execution result. No wallet signature is requested for a walletless estimate.
+
 ## Run locally
 
 **Requirements:** Node.js 20 or newer. The project uses Node's built-in server and test runner; no package installation is required.
