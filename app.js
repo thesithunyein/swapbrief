@@ -248,7 +248,7 @@ function invalidateOrder(message = "") {
     busyMode = "";
     refs.quoteButton.disabled = false;
     refs.quoteButton.removeAttribute("aria-busy");
-    refs.quoteButton.innerHTML = 'Get live Jupiter quote <span aria-hidden="true">↗</span>';
+    refs.quoteButton.innerHTML = 'Get quote <span aria-hidden="true">↗</span>';
   }
   currentOrder = null;
   orderCreatedAt = 0;
@@ -416,7 +416,7 @@ async function requestQuote(event) {
       busyMode = "";
       refs.quoteButton.disabled = false;
       refs.quoteButton.removeAttribute("aria-busy");
-      refs.quoteButton.innerHTML = 'Get live Jupiter quote <span aria-hidden="true">↗</span>';
+      refs.quoteButton.innerHTML = 'Get quote <span aria-hidden="true">↗</span>';
     }
   }
 }
@@ -779,7 +779,7 @@ async function signAndExecute() {
     busyMode = "";
     refs.quoteButton.disabled = false;
     refs.quoteButton.removeAttribute("aria-busy");
-    refs.quoteButton.innerHTML = 'Get live Jupiter quote <span aria-hidden="true">↗</span>';
+    refs.quoteButton.innerHTML = 'Get quote <span aria-hidden="true">↗</span>';
     refs.signButton.removeAttribute("aria-busy");
     refs.signButton.textContent = "Sign and execute in wallet";
     if (currentOrder) updateOrderAge();

@@ -68,7 +68,8 @@ for (const [page, requiredText] of [
   [landing, "footer-wordmark"],
   [landing, "footer-column"],
   [app, 'id="swap-form"'],
-  [app, "Your transaction, in plain language"],
+  [app, "Review"],
+  [app, "Get quote"],
   [app, "Sign and execute in wallet"],
   [app, 'data-token-icon="input"'],
   [app, 'data-token-icon="output"'],
@@ -81,6 +82,9 @@ for (const [page, requiredText] of [
   [landing, "/landing-visuals/jupiter-logo.png"],
   [landing, "/landing-visuals/wallet-cards.svg"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
+  [docs, 'id="troubleshooting"'],
+  [docs, 'id="local-setup"'],
+  [docs, "Understand the quote"],
   [landing, "Questions, answered."],
   [about, "What is SwapBrief?"],
   [about, "SwapBrief is a Solana swap briefing app"]
@@ -91,6 +95,9 @@ for (const [page, requiredText] of [
 }
 if (/\bfaq\b|frequently asked/i.test(docs)) {
   throw new Error("Build check failed. The documentation page must not include FAQ content.");
+}
+if (app.includes("SWAPBRIEF APP") || app.includes("Review before you sign.") || app.includes("Read the guide")) {
+  throw new Error("Build check failed. The swap page must not include the promotional intro.");
 }
 if (/\bmarket context\b|\bhow it works\b|\bfaq\b|\bdocumentation\b/i.test(app)) {
   throw new Error("Build check failed. The swap app must only contain the swap workflow.");

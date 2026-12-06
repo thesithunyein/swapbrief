@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171718">
-  <meta name="description" content="SwapBrief documentation: how quotes, token context, wallet approval, and transaction reviews work.">
-  <title>SwapBrief Docs — How the brief works</title>
+  <meta name="description" content="SwapBrief product documentation: quotes, token context, instruction review, wallet approval, setup, and limitations.">
+  <title>SwapBrief Docs — Product manual</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,7 +21,6 @@
     <nav class="main-nav" aria-label="Main navigation">
       <a href="/">Home</a>
       <a href="/about">About</a>
-      <a href="#guide">Guide</a>
     </nav>
     <div class="header-actions">
       <span class="network-label"><span class="network-dot" aria-hidden="true"></span> Solana mainnet</span>
@@ -29,54 +28,172 @@
     </div>
   </header>
 
-  <main>
-    <section class="docs-section docs-page" id="guide" aria-labelledby="docs-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> SWAPBRIEF DOCUMENTATION</p>
-          <h1 id="docs-title">Read the brief with confidence.</h1>
-        </div>
-        <p>Learn what each source provides, how transaction review works, and where the final decision belongs.</p>
-      </div>
-      <div class="docs-grid">
-        <article>
-          <span class="step-number">01 / CONNECT</span>
-          <h3>Connect a Solana wallet.</h3>
-          <p>The app uses your public address to request an order and read your SOL balance. Connecting does not approve or sign anything. Your private key remains in your wallet.</p>
-        </article>
-        <article>
-          <span class="step-number">02 / QUOTE</span>
-          <h3>Request a Jupiter order.</h3>
-          <p>Choose an amount and supported SOL/USDC pair. Jupiter returns the estimated output and unsigned transaction. A quote can change or expire before it executes.</p>
-        </article>
-        <article>
-          <span class="step-number">03 / INSTRUCTIONS</span>
-          <h3>Inspect the exact unsigned transaction.</h3>
-          <p>SwapBrief decodes the transaction returned by Jupiter, resolves address lookup tables, and explains recognized instruction types. Unknown program addresses remain unknown.</p>
-        </article>
-        <article>
-          <span class="step-number">04 / CONTEXT</span>
-          <h3>Use CoinGecko as separate context.</h3>
-          <p>Token and pool details are fetched for the mint you enter. They are timestamped, optional, and not automatically tied to your selected swap pair or Jupiter quote.</p>
-        </article>
-        <article>
-          <span class="step-number">05 / APPROVAL</span>
-          <h3>Review and decide in your wallet.</h3>
-          <p>Check amounts, fees, and every instruction. Only your wallet can sign. SwapBrief submits the signed transaction for execution only after you explicitly approve it.</p>
-        </article>
-        <article>
-          <span class="step-number">06 / LIMITS</span>
-          <h3>Know what this briefing cannot do.</h3>
-          <p>It is not a full transaction simulation, security audit, or guarantee that a token or program is safe. Missing, stale, or unavailable data is not guessed.</p>
-        </article>
-      </div>
-      <p class="docs-disclaimer">Sources stay distinct: CoinGecko provides market context, Jupiter provides the proposed order, and your wallet handles signing.</p>
-      <a class="button button-primary docs-cta" href="/app">Open the swap app <span aria-hidden="true">↗</span></a>
-    </section>
+  <main class="docs-layout">
+    <aside class="docs-toc" aria-label="Documentation contents">
+      <p>IN THIS GUIDE</p>
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#quick-start">Start a swap review</a>
+        <a href="#quote">Understand the quote</a>
+        <a href="#instructions">Read the transaction review</a>
+        <a href="#context">Optional token details</a>
+        <a href="#approval">Wallet approval</a>
+        <a href="#sources">Data sources</a>
+        <a href="#privacy">Privacy and security</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#local-setup">Local development</a>
+        <a href="#limits">Support and limitations</a>
+      </nav>
+    </aside>
 
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span> SWAPBRIEF DOCUMENTATION</p>
+        <h1 id="docs-title">Product manual</h1>
+        <p class="docs-lede">A practical reference for creating a swap review, understanding the data, and deciding what to approve in your wallet.</p>
+      </header>
+
+      <section id="overview">
+        <h2>Overview</h2>
+        <p>SwapBrief combines three separate views of a proposed Solana swap: optional market information from CoinGecko, an executable order from Jupiter, and a deterministic summary of supported top-level instructions in that order’s unsigned transaction.</p>
+        <p>These views are labeled independently. Market data is not a quote, a quote is not a transaction simulation, and an instruction label is not a safety verdict. Your wallet remains the authority for signing.</p>
+      </section>
+
+      <section id="quick-start">
+        <h2>Start a swap review</h2>
+        <ol class="docs-steps">
+          <li><strong>Connect a Solana wallet.</strong> The app needs your public address to request an executable order and read your SOL balance. Connecting does not sign a transaction.</li>
+          <li><strong>Choose the amount and pair.</strong> The first supported swap pair is SOL and USDC. The input amount is interpreted using that token’s on-chain decimals.</li>
+          <li><strong>Select Get quote.</strong> SwapBrief asks Jupiter for a current order. Review the estimated output and any quote details Jupiter provides.</li>
+          <li><strong>Read the transaction review.</strong> The app decodes the exact unsigned transaction returned with the order. Unknown program addresses remain clearly identified as unknown.</li>
+          <li><strong>Make your own decision.</strong> Mark the review checkbox, select the signing action, and inspect the wallet’s transaction prompt. Reject it if anything does not match your expectations.</li>
+        </ol>
+        <p class="docs-callout"><strong>Changing the amount, pair, or wallet invalidates the current order.</strong> Request a fresh quote and review it again before signing.</p>
+      </section>
+
+      <section id="quote">
+        <h2>Understand the quote</h2>
+        <p>The quote panel displays the order returned by Jupiter. Values are estimates and may change before execution. Some fields are optional; when Jupiter does not return a value, SwapBrief shows that it was not provided rather than inventing one.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">Field</th><th scope="col">What it means</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">You pay / You receive</th><td>The input amount and Jupiter’s estimated output for this order.</td></tr>
+              <tr><th scope="row">Route</th><td>The router information returned by Jupiter, when available. It is not a guarantee of execution.</td></tr>
+              <tr><th scope="row">Price impact</th><td>The impact value returned by Jupiter. It may be unavailable for an order.</td></tr>
+              <tr><th scope="row">Slippage</th><td>The order’s slippage setting when supplied by Jupiter.</td></tr>
+              <tr><th scope="row">Network fee</th><td>The signature fee estimate when supplied. Other wallet or network costs may not be represented here.</td></tr>
+              <tr><th scope="row">Minimum output</th><td>The order threshold, when present. It is not a promise that execution will succeed.</td></tr>
+              <tr><th scope="row">Quote age</th><td>How long ago this app received the order. SwapBrief requires a fresh order after 30 seconds.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="instructions">
+        <h2>Read the transaction review</h2>
+        <p>Jupiter returns an unsigned version-0 transaction. The browser decodes its supported top-level program instructions and resolves address lookup tables through a public Solana RPC. The review describes the transaction structure it can recognize; it does not simulate the transaction or interpret every program’s behavior.</p>
+        <ul>
+          <li>Recognized instruction types are shown with a plain-language label.</li>
+          <li>Unrecognized program IDs are shown by address and remain unknown.</li>
+          <li>If transaction decoding or lookup-table resolution fails, the app does not present an incomplete review as complete or enable signing.</li>
+        </ul>
+        <p>Even when every top-level program is recognized, that is not proof that the full transaction is safe. Review all available details in your wallet before approval.</p>
+      </section>
+
+      <section id="context">
+        <h2>Optional token details</h2>
+        <p>Open <strong>Token details</strong> below the swap panel and enter a Solana mint address to request CoinGecko context. This lookup is optional and is separate from the selected swap pair and Jupiter order; it is not automatically matched to the transaction.</p>
+        <p>Depending on what CoinGecko returns, details can include price, market capitalization or fully diluted valuation, 24-hour volume, total reserve, a top pool, verification or score fields, and mint or freeze authority data. The response includes its retrieval time.</p>
+        <p>“Unknown” means the source did not provide a value. A verification field or score is not a safety rating, and token or pool context is not a transaction simulation.</p>
+      </section>
+
+      <section id="approval">
+        <h2>Wallet approval and execution</h2>
+        <ol class="docs-steps">
+          <li>Review the amount, quote details, and every instruction summary.</li>
+          <li>Check the review confirmation to enable the signing action.</li>
+          <li>Approve or reject the request in your connected wallet. SwapBrief cannot approve it for you.</li>
+          <li>Only after the wallet returns a signed transaction does SwapBrief forward it with the order reference to Jupiter’s execute endpoint.</li>
+          <li>The app shows Jupiter’s execution response and, when available, a Solscan link.</li>
+        </ol>
+        <p>A wallet rejection is a valid choice and does not submit a transaction. If an execution response times out or is unavailable after signing, check your wallet activity or the explorer before trying again; do not assume that the transaction failed.</p>
+      </section>
+
+      <section id="sources">
+        <h2>Data sources and requests</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Request path</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Jupiter Swap API v2</th><td>Order creation and execution of a wallet-signed transaction.</td><td><code>/api/order</code>, <code>/api/execute</code></td></tr>
+              <tr><th scope="row">CoinGecko Pro</th><td>Optional Solana token metadata and market/pool context.</td><td><code>/api/coingecko</code></td></tr>
+              <tr><th scope="row">Connected wallet</th><td>Public address, user-approved signing, and wallet connection state.</td><td>Browser wallet provider</td></tr>
+              <tr><th scope="row">Solana RPC</th><td>SOL balance and version-0 address lookup table resolution.</td><td>Public mainnet RPC</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Provider API keys are read by server routes and are not intended to be exposed in browser code. A public RPC and the versioned transaction-decoding library are dependencies; if either is unavailable, related balance or instruction data may not load.</p>
+      </section>
+
+      <section id="privacy">
+        <h2>Privacy and security</h2>
+        <ul>
+          <li>Never enter a seed phrase or private key into SwapBrief. The app does not need them.</li>
+          <li>Your wallet address is used to request the order and balance. The token mint you submit is sent through the CoinGecko proxy for lookup.</li>
+          <li>CoinGecko and Jupiter API keys belong in server-side environment variables, not the browser bundle.</li>
+          <li>SwapBrief does not custody funds, autonomously trade, or sign transactions.</li>
+        </ul>
+        <p>SwapBrief is informational software, not an audit, financial advice, or a guarantee against loss. Review the signing prompt and transaction details independently. See the project’s <a href="https://github.com/thesithunyein/swapbrief/blob/main/SECURITY.md">security policy</a>.</p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <dl class="docs-troubleshooting">
+          <div><dt>No wallet is detected</dt><dd>Install or unlock a compatible Solana wallet, then reload the app and connect it.</dd></div>
+          <div><dt>Jupiter cannot create an order</dt><dd>Check the amount and token pair, confirm your wallet is connected, and try again after a short wait. Rate limits or provider availability can interrupt requests.</dd></div>
+          <div><dt>The quote is stale</dt><dd>Request a new quote. Orders are cleared after 30 seconds and after changing the wallet, pair, or amount.</dd></div>
+          <div><dt>Transaction instructions cannot be reviewed</dt><dd>Check your connection and reload so the transaction decoder and lookup tables can load. Do not sign an order that has no complete review.</dd></div>
+          <div><dt>CoinGecko context is unavailable</dt><dd>Confirm the mint address and server configuration. Context is optional; missing data does not prevent you from reviewing a Jupiter order.</dd></div>
+          <div><dt>Execution status is unclear</dt><dd>Check wallet activity and the transaction explorer before retrying. A network timeout does not prove that a signed transaction was not submitted.</dd></div>
+        </dl>
+      </section>
+
+      <section id="local-setup">
+        <h2>Local development</h2>
+        <p>Requirements: Node.js 20 or newer. The project uses Node’s built-in server and test runner; no package installation is required.</p>
+        <pre><code>npm run dev
+npm test
+npm run build</code></pre>
+        <p>Open <code>http://localhost:3000</code>. Copy <code>.env.example</code> to <code>.env.local</code> and configure the server-side keys required for your providers. In PowerShell, use <code>Copy-Item .env.example .env.local</code>.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">Variable</th><th scope="col">Purpose</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>COINGECKO_API_KEY</code></th><td>Optional token-context access through CoinGecko Pro.</td></tr>
+              <tr><th scope="row"><code>JUPITER_API_KEY</code></th><td>Optional unless required by the Jupiter account or its rate limits.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For deployment, set secrets in the hosting provider’s project environment settings. Do not commit <code>.env.local</code> or paste keys into issues or chat.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Support and limitations</h2>
+        <ul>
+          <li>Network: Solana mainnet.</li>
+          <li>Swap pair: SOL and USDC.</li>
+          <li>Token-context lookup: a Solana mint address supported by CoinGecko.</li>
+          <li>Instruction review: supported top-level instructions in the exact unsigned version-0 order.</li>
+        </ul>
+        <p>Additional chains, portfolio tracking, automated scoring, full transaction simulation, and background trading are not part of this product.</p>
+      </section>
+
+      <a class="button button-primary docs-cta" href="/app">Open SwapBrief <span aria-hidden="true">↗</span></a>
+    </article>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer compact-footer docs-footer">
     <a class="brand footer-brand" href="/" aria-label="SwapBrief home"><img class="brand-mark" src="/favicon.svg" alt="" aria-hidden="true" width="25" height="25"><span>SwapBrief</span></a>
     <p>Independent sources. Explicit unknowns. Your signature, your decision.</p>
     <nav class="footer-links" aria-label="Footer navigation">
