@@ -1,0 +1,14 @@
+{
+  "name": "swapbrief",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A clear Solana swap briefing before wallet approval.",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "node scripts/build-check.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

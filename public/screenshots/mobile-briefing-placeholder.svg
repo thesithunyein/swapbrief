@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900" viewBox="0 0 700 900">
+  <rect width="700" height="900" fill="#f7f8fb"/>
+  <rect x="186" y="38" width="328" height="790" rx="30" fill="#fff" stroke="#d8dce6" stroke-width="2"/>
+  <rect x="208" y="76" width="120" height="18" rx="5" fill="#e9ebf2"/>
+  <rect x="208" y="128" width="264" height="38" rx="7" fill="#e9ebf2"/>
+  <rect x="208" y="181" width="238" height="12" rx="4" fill="#f0f1f5"/>
+  <rect x="208" y="223" width="284" height="235" rx="10" fill="#f7f8fc"/>
+  <rect x="230" y="245" width="240" height="50" rx="8" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="242" y="256" width="208" height="14" rx="4" fill="#e9ebf2"/>
+  <rect x="230" y="312" width="240" height="50" rx="8" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="242" y="323" width="208" height="14" rx="4" fill="#e9ebf2"/>
+  <rect x="230" y="383" width="240" height="44" rx="8" fill="#5167fc"/>
+  <rect x="208" y="482" width="284" height="246" rx="10" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="230" y="510" width="210" height="13" rx="4" fill="#e9ebf2"/>
+  <rect x="230" y="548" width="240" height="44" rx="6" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="230" y="606" width="240" height="44" rx="6" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="230" y="668" width="240" height="34" rx="6" fill="#5167fc"/>
+  <text x="350" y="870" fill="#555d73" font-family="Inter, Arial, sans-serif" font-size="15" text-anchor="middle">Mobile screenshot placeholder</text>
+</svg>

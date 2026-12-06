@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" fill="#f7f8fb"/>
+  <rect x="112" y="54" width="976" height="590" rx="14" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="152" y="92" width="260" height="20" rx="5" fill="#e9ebf2"/>
+  <rect x="152" y="142" width="896" height="122" rx="9" fill="#fcfcfe" stroke="#e4e7ef"/>
+  <rect x="178" y="168" width="390" height="14" rx="4" fill="#e9ebf2"/>
+  <rect x="178" y="201" width="680" height="10" rx="4" fill="#f0f1f5"/>
+  <rect x="152" y="284" width="896" height="50" rx="7" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="152" y="344" width="896" height="50" rx="7" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="152" y="404" width="896" height="50" rx="7" fill="#fff" stroke="#e4e7ef"/>
+  <rect x="152" y="477" width="896" height="52" rx="7" fill="#fffaf1"/>
+  <rect x="152" y="551" width="19" height="19" rx="4" fill="#fff" stroke="#5167fc"/>
+  <rect x="184" y="554" width="300" height="12" rx="4" fill="#e9ebf2"/>
+  <rect x="152" y="585" width="896" height="40" rx="7" fill="#5167fc"/>
+  <text x="600" y="674" fill="#555d73" font-family="Inter, Arial, sans-serif" font-size="16" text-anchor="middle">Screenshot placeholder · replace with transaction review capture</text>
+</svg>

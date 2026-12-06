@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+.brand-preview/
+coverage/
+dist/
+*.log
+.env*
