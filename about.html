@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Why SwapBrief exists: clearer Solana swap reviews, separate sources, explicit unknowns, and wallet-first approval.">
-  <title>About SwapBrief — Clarity before you sign</title>
+  <meta name="description" content="SwapBrief is a Solana swap briefing app that explains the live quote and transaction instructions before you approve a swap.">
+  <title>About SwapBrief — What is SwapBrief?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,62 +30,29 @@
   </header>
 
   <main>
-    <section class="about-hero" aria-labelledby="about-title">
-      <div class="about-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> WHY SWAPBRIEF</p>
-        <h1 id="about-title">A little more clarity before you sign.</h1>
-        <p class="about-description">Swapping tokens should not mean signing something you do not understand. SwapBrief brings the proposed swap and its instructions into view, so you can review them in your own wallet and make the call.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="/app">Build a swap brief <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="/docs">Read the guide <span aria-hidden="true">↗</span></a>
-        </div>
+    <article class="about-text-page" aria-labelledby="about-title">
+      <p class="eyebrow"><span class="eyebrow-line"></span> ABOUT SWAPBRIEF</p>
+      <h1 id="about-title">What is SwapBrief?</h1>
+      <p class="about-lede">SwapBrief is a Solana swap briefing app that helps you understand a proposed swap before you approve it in your wallet.</p>
+      <div class="about-text-body">
+        <section>
+          <h2>What it does</h2>
+          <p>It brings together a live Jupiter quote, optional CoinGecko token and pool context, and a plain-language explanation of the exact unsigned transaction. Each source stays clearly labeled, and missing or unknown details are not guessed.</p>
+        </section>
+        <section>
+          <h2>What stays yours</h2>
+          <p>Your wallet keeps your keys and controls every signature. SwapBrief does not custody funds or trade on your behalf. You review the proposal and decide whether to approve it.</p>
+        </section>
+        <section>
+          <h2>Know the limits</h2>
+          <p>A briefing is not a full transaction simulation, security audit, or guarantee that a token or program is safe. Always review the transaction in your wallet before signing.</p>
+        </section>
       </div>
-      <div class="about-art" role="img" aria-label="Abstract crystal and loop artwork">
-        <span class="about-art-label"><span class="art-caption-dot"></span> CLARITY, BEFORE APPROVAL</span>
-        <img class="about-loop" src="/about-visuals/swapbrief-loop.png" alt="" aria-hidden="true" width="1136" height="1136">
-        <img class="about-crystal" src="/about-visuals/swapbrief-crystal.png" alt="" aria-hidden="true" width="1918" height="1280">
-        <span class="about-art-index" aria-hidden="true">01 — REVIEW</span>
+      <div class="about-actions">
+        <a class="button button-primary" href="/app">Open the swap app <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="/docs">Read the documentation <span aria-hidden="true">↗</span></a>
       </div>
-    </section>
-
-    <section class="about-principles" aria-labelledby="principles-title">
-      <div class="about-principles-layout">
-        <div class="about-principles-intro">
-          <p class="eyebrow"><span class="eyebrow-line"></span> OUR PRINCIPLES</p>
-          <h2 id="principles-title">Useful context. No false certainty.</h2>
-          <p>A briefing is only useful when it is clear about what it knows, what it does not, and who makes the final decision.</p>
-        </div>
-        <div class="about-principle-grid">
-          <article class="about-principle">
-            <span class="about-icon-frame"><img src="/about-visuals/icon-lock.png" alt="" aria-hidden="true" width="40" height="40"></span>
-            <div class="about-principle-title"><span class="step-number">01 / YOUR WALLET</span><h3>You stay in control.</h3></div>
-            <p>Your keys stay in your wallet. Connecting does not approve a swap; only your explicit wallet signature can.</p>
-          </article>
-          <article class="about-principle">
-            <span class="about-icon-frame"><img src="/about-visuals/icon-shield.png" alt="" aria-hidden="true" width="40" height="40"></span>
-            <div class="about-principle-title"><span class="step-number">02 / TRANSACTION REVIEW</span><h3>Unknown means unknown.</h3></div>
-            <p>Recognized instructions are explained, and unknown programs remain visible. A briefing is not a safety guarantee or audit.</p>
-          </article>
-          <article class="about-principle">
-            <span class="about-icon-frame"><img src="/about-visuals/icon-chart.png" alt="" aria-hidden="true" width="40" height="40"></span>
-            <div class="about-principle-title"><span class="step-number">03 / INDEPENDENT SOURCES</span><h3>Sources stay separate.</h3></div>
-            <p>CoinGecko adds optional token context; Jupiter provides the live quote. Neither is presented as the other.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="about-commitment" aria-labelledby="commitment-title">
-      <div class="about-commitment-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> THE SHORT VERSION</p>
-        <h2 id="commitment-title">We explain the proposal.<br>You decide what to sign.</h2>
-      </div>
-      <div class="about-commitment-note">
-        <img src="/about-visuals/icon-percent.png" alt="" aria-hidden="true" width="42" height="42">
-        <p>Quotes can change. Market data can be missing or stale. Transaction summaries have limits. SwapBrief makes those boundaries visible instead of filling gaps with guesses.</p>
-        <a class="docs-link" href="/docs">How the brief works <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
+    </article>
   </main>
 
   <footer class="site-footer">

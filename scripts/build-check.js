@@ -69,27 +69,31 @@ for (const [page, requiredText] of [
   [app, 'data-token-icon="output"'],
   [app, "static.datapi.jup.ag/token-icons/"],
   [landing, "static.datapi.jup.ag/token-icons/"],
+  [landing, "/landing-visuals/swapbrief-crystal.png"],
+  [landing, "/landing-visuals/icon-percent.png"],
+  [landing, "/landing-visuals/icon-chart.png"],
+  [landing, "/landing-visuals/icon-lock.png"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
   [docs, "Frequently asked."],
-  [about, "WHY SWAPBRIEF"],
-  [about, "Unknown means unknown."],
-  [about, "/about-visuals/swapbrief-crystal.png"],
-  [about, "/about-visuals/icon-lock.png"]
+  [about, "What is SwapBrief?"],
+  [about, "SwapBrief is a Solana swap briefing app"]
 ]) {
   if (!page.includes(requiredText)) {
     throw new Error(`Build check failed. Missing page content: ${requiredText}`);
   }
-  for (const file of [
-    "public/about-visuals/swapbrief-crystal.png",
-    "public/about-visuals/swapbrief-loop.png",
-    "public/about-visuals/icon-lock.png",
-    "public/about-visuals/icon-percent.png",
-    "public/about-visuals/icon-shield.png",
-    "public/about-visuals/icon-chart.png"
-  ]) {
-    if (!fs.existsSync(path.join(root, file))) {
-      throw new Error(`Build check failed. Missing supplied visual asset: ${file}`);
-    }
+}
+if (about.includes("/landing-visuals/")) {
+  throw new Error("Build check failed. Landing artwork must not appear on the text-only About page.");
+}
+for (const file of [
+  "public/landing-visuals/swapbrief-crystal.png",
+  "public/landing-visuals/swapbrief-loop.png",
+  "public/landing-visuals/icon-lock.png",
+  "public/landing-visuals/icon-percent.png",
+  "public/landing-visuals/icon-chart.png"
+]) {
+  if (!fs.existsSync(path.join(root, file))) {
+    throw new Error(`Build check failed. Missing supplied visual asset: ${file}`);
   }
 }
 
