@@ -4,19 +4,20 @@ Status: selected by the user.
 
 ## Direction
 
-Minimal, premium, and approachable. Use generous white space, precise typography, a quiet grid, and clear source labels. The interface should feel like a considered product brief, not a trading terminal.
+Minimal, premium, and approachable. Use a charcoal canvas, precise typography, subtle vertical grid lines, restrained diagonal details, and clear source labels. The interface should feel like a considered product brief, not a trading terminal.
 
 ## Palette
 
 | Token | Value | Use |
 |---|---|---|
 | Brand blue | `#5167FC` | Selected accent, large display text, marks, focus ring |
-| White | `#FFFFFF` | Main canvas and cards |
-| Ink | `#101426` | Body text and headings |
-| Muted ink | `#555D73` | Supporting copy |
-| Blue ink | `#3549B5` | Small blue text that needs accessible contrast on white |
+| Charcoal | `#171718` | Main canvas |
+| Raised charcoal | `#202022` / `#242426` | Cards and section surfaces |
+| Soft white | `#F4F4F5` | Main text and headings |
+| Muted white | `#B7BAC4` | Supporting copy |
+| Light blue | `#A9B3FF` | Small blue text on dark surfaces |
 
-Use the exact selected blue. White text on `#5167FC` falls slightly below WCAG AA for normal text, so primary buttons use black text on blue rather than sacrificing contrast.
+Use the exact selected blue. Keep contrast high on the dark surfaces; primary buttons use dark text on blue rather than sacrificing contrast. The logo uses the user's reference's paired diagonal strokes, in the established brand blue.
 
 ## Typography
 

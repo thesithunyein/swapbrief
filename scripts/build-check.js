@@ -74,13 +74,16 @@ for (const [page, requiredText] of [
   [landing, "/landing-visuals/icon-chart.png"],
   [landing, "/landing-visuals/icon-lock.png"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
-  [docs, "Frequently asked."],
+  [landing, "Good to know."],
   [about, "What is SwapBrief?"],
   [about, "SwapBrief is a Solana swap briefing app"]
 ]) {
   if (!page.includes(requiredText)) {
     throw new Error(`Build check failed. Missing page content: ${requiredText}`);
   }
+}
+if (/\bfaq\b|frequently asked/i.test(docs)) {
+  throw new Error("Build check failed. The documentation page must not include FAQ content.");
 }
 if (about.includes("/landing-visuals/")) {
   throw new Error("Build check failed. Landing artwork must not appear on the text-only About page.");
