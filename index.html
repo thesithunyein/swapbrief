@@ -15,7 +15,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="SwapBrief home">
-      <img class="brand-mark" src="/favicon.svg" alt="" aria-hidden="true" width="31" height="31">
+      <img class="brand-mark brand-mark-motion" src="/favicon.svg" alt="" aria-hidden="true" width="31" height="31">
       <span>SwapBrief</span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
@@ -56,7 +56,7 @@
     </section>
 
     <section class="source-strip" aria-label="Independent data sources">
-      <span class="strip-label">THREE SOURCES, NEVER BLENDED</span>
+      <span class="strip-label">INDEPENDENT SOURCES, KEPT DISTINCT</span>
       <div class="source-item"><span class="source-number">01</span><img class="source-icon" src="/landing-visuals/coingecko-logo.svg" alt="" aria-hidden="true" width="32" height="32"><span class="source-copy"><span class="source-name">CoinGecko</span><span class="strip-sub">token &amp; pool context</span></span></div>
       <div class="source-item"><span class="source-number">02</span><img class="source-icon" src="/landing-visuals/jupiter-logo.png" alt="" aria-hidden="true" width="32" height="32"><span class="source-copy"><span class="source-name">Jupiter</span><span class="strip-sub">live quote</span></span></div>
       <div class="source-item"><span class="source-number">03</span><img class="source-icon source-icon-wallet" src="/landing-visuals/wallet-cards.svg" alt="" aria-hidden="true" width="32" height="32"><span class="source-copy"><span class="source-name">Your wallet</span><span class="strip-sub">final approval</span></span></div>
@@ -64,42 +64,50 @@
 
     <section class="how-grid" id="how-it-works" aria-labelledby="how-heading">
       <div class="section-heading">
-        <div>
+        <div class="how-heading-copy">
           <p class="eyebrow"><span class="eyebrow-line"></span> HOW IT WORKS</p>
-          <h2 id="how-heading">See it before you sign.</h2>
+          <h2 id="how-heading">A clearer swap, in three steps.</h2>
+          <p>From live order to wallet approval, understand what is being proposed before you decide.</p>
         </div>
-        <p>SwapBrief keeps market context, the proposed order, and your wallet approval distinct from start to finish.</p>
       </div>
       <div class="how-steps">
-        <article><span class="step-number">01</span><h3>Connect your wallet.</h3><p>Your public address lets Jupiter prepare an order. Connecting does not approve or sign a transaction.</p></article>
-        <article><span class="step-number">02</span><h3>Get a live quote.</h3><p>Jupiter returns the proposed amounts and an unsigned transaction for the selected SOL/USDC pair.</p></article>
-        <article><span class="step-number">03</span><h3>Review the instructions.</h3><p>SwapBrief decodes the transaction it received. Recognized instructions are explained; unknown programs stay clearly labeled.</p></article>
-        <article><span class="step-number">04</span><h3>Choose whether to sign.</h3><p>Only your wallet can approve the transaction. Review its prompt carefully or reject it; nothing submits on its own.</p></article>
+        <article>
+          <svg class="step-icon step-icon-cube" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="m18 8 28 0 14 24-14 24H18L4 32 18 8Z"/>
+            <path d="m18 8 14 24-14 24M46 8 32 32l14 24M4 32h56M18 8h28M18 56h28"/>
+          </svg>
+          <span class="step-number">01 / CONNECT</span>
+          <h3>Connect your wallet.</h3>
+          <p>Your public address lets Jupiter prepare an order. Connecting alone never signs or submits a swap.</p>
+        </article>
+        <article class="how-step-featured">
+          <svg class="step-icon step-icon-diamond" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M8 21 18 8h28l10 13-24 35L8 21Z"/>
+            <path d="M8 21h48M18 8l14 48 14-48M18 8l14 13L46 8M18 8l-1 13"/>
+          </svg>
+          <span class="step-number">02 / PREVIEW</span>
+          <h3>Review the live order.</h3>
+          <p>See Jupiter’s proposed amounts and a plain-language briefing of the exact unsigned transaction.</p>
+        </article>
+        <article>
+          <svg class="step-icon step-icon-triangle" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="m31 7 27 47H5L31 7Z"/>
+            <path d="m31 7 17 30H23L5 54M23 37l-9 17M31 7l9 23M40 30l18 24M23 37h17"/>
+          </svg>
+          <span class="step-number">03 / DECIDE</span>
+          <h3>Choose whether to sign.</h3>
+          <p>Unknown programs stay unknown. Your wallet shows the final prompt, and you decide whether to approve.</p>
+        </article>
       </div>
-    </section>
-
-    <section class="docs-section" id="docs-preview" aria-labelledby="docs-preview-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> DOCUMENTATION</p>
-          <h2 id="docs-preview-heading">A practical guide.</h2>
-        </div>
-        <p>Understand each source, review the instructions, then decide what to approve.</p>
-      </div>
-      <div class="docs-grid">
-        <article><span class="step-number">01 / QUOTE</span><h3>See the proposed swap.</h3><p>Jupiter supplies the estimated output and an unsigned transaction to inspect.</p></article>
-        <article><span class="step-number">02 / CONTEXT</span><h3>Keep data in context.</h3><p>CoinGecko market information is optional and separate from the quote.</p></article>
-      </div>
-      <a class="docs-link" href="/docs">Open the documentation <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="faq-section" id="faq" aria-labelledby="faq-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span class="eyebrow-line"></span> FAQ</p>
-          <h2 id="faq-heading">Good to know.</h2>
+          <h2 id="faq-heading">Questions, answered.</h2>
         </div>
-        <p>Clear answers about wallet access, data sources, and the limits of a transaction briefing.</p>
+        <p>What SwapBrief reads, what it never controls, and where its explanations stop.</p>
       </div>
       <div class="faq-list">
         <details><summary>Does SwapBrief ever hold my funds or private keys?</summary><p>No. Your wallet keeps your keys and controls signing. SwapBrief requests an unsigned order and submits it for execution only after you explicitly sign in your wallet.</p></details>
@@ -112,12 +120,34 @@
   </main>
 
   <footer class="site-footer">
-    <a class="brand footer-brand" href="/" aria-label="SwapBrief home"><img class="brand-mark" src="/favicon.svg" alt="" aria-hidden="true" width="25" height="25"><span>SwapBrief</span></a>
-    <p>Independent sources. Explicit unknowns. Your signature, your decision.</p>
-    <nav class="footer-links" aria-label="Footer navigation">
-      <a href="/app">App</a><a href="/docs">Docs</a><a href="/about">About</a><a href="#faq">FAQ</a>
-    </nav>
-    <span class="footer-network">Built for Solana mainnet</span>
+    <div class="footer-main">
+      <div class="footer-about">
+        <a class="brand footer-brand" href="/" aria-label="SwapBrief home"><img class="brand-mark" src="/favicon.svg" alt="" aria-hidden="true" width="25" height="25"><span>SwapBrief</span></a>
+        <p>Independent sources. Explicit unknowns. Your signature, your decision.</p>
+        <a class="footer-github" href="https://github.com/thesithunyein/swapbrief">View the project on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="footer-column" aria-label="Product links">
+        <h2>Product</h2>
+        <a href="/app">Open the app</a>
+        <a href="/about">About SwapBrief</a>
+      </nav>
+      <nav class="footer-column" aria-label="Resources">
+        <h2>Resources</h2>
+        <a href="/docs">Documentation</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <nav class="footer-column" aria-label="Project policies">
+        <h2>Project</h2>
+        <a href="https://github.com/thesithunyein/swapbrief/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/thesithunyein/swapbrief/blob/main/LICENSE">MIT License</a>
+        <a href="https://github.com/thesithunyein/swapbrief/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a>
+      </nav>
+    </div>
+    <p class="footer-wordmark" aria-hidden="true">SWAPBRIEF</p>
+    <div class="footer-bottom">
+      <span>Built for Solana mainnet</span>
+      <span>Market context is not a safety guarantee.</span>
+    </div>
   </footer>
 </body>
 </html>

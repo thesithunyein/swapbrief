@@ -62,6 +62,11 @@ for (const [page, requiredText] of [
   [landing, "Know what you’re signing"],
   [landing, 'href="/app"'],
   [landing, 'href="/docs"'],
+  [landing, 'class="brand-mark brand-mark-motion"'],
+  [landing, "A clearer swap, in three steps."],
+  [landing, "how-step-featured"],
+  [landing, "footer-wordmark"],
+  [landing, "footer-column"],
   [app, 'id="swap-form"'],
   [app, "Your transaction, in plain language"],
   [app, "Sign and execute in wallet"],
@@ -76,7 +81,7 @@ for (const [page, requiredText] of [
   [landing, "/landing-visuals/jupiter-logo.png"],
   [landing, "/landing-visuals/wallet-cards.svg"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
-  [landing, "Good to know."],
+  [landing, "Questions, answered."],
   [about, "What is SwapBrief?"],
   [about, "SwapBrief is a Solana swap briefing app"]
 ]) {
