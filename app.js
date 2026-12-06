@@ -6,11 +6,13 @@ const SOLANA_RPC = "https://solana-rpc.publicnode.com";
 const TOKEN = {
   SOL: {
     mint: SOL,
+    symbol: "SOL",
     decimals: 9,
     icon: "https://static.datapi.jup.ag/token-icons/79a96c7b893fd899512411dd07a8adf6f9e26dd135989f51d46ddb50f0b8bb6c.webp"
   },
   USDC: {
     mint: USDC,
+    symbol: "USDC",
     decimals: 6,
     icon: "https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp"
   }
@@ -39,8 +41,10 @@ const refs = {
   outputAmount: $("output-amount"),
   quoteButton: $("quote-button"),
   quoteState: $("quote-state"),
+  quoteHelp: $("quote-help"),
   quoteSummary: $("quote-summary"),
   quoteAge: $("quote-age"),
+  quoteKind: $("quote-kind"),
   quoteRouter: $("quote-router"),
   quoteImpact: $("quote-impact"),
   quoteSlippage: $("quote-slippage"),
@@ -52,6 +56,8 @@ const refs = {
   summaryOutput: $("summary-output"),
   summaryOutputToken: $("summary-output-token"),
   instructionEmpty: $("instruction-empty"),
+  instructionEmptyCopy: $("instruction-empty-copy"),
+  reviewConnectWallet: $("review-connect-wallet"),
   instructionPanel: $("instruction-panel"),
   instructionCount: $("instruction-count"),
   interpretation: $("interpretation"),
@@ -65,7 +71,11 @@ const refs = {
   contextAddress: $("context-address"),
   contextButton: $("context-button"),
   contextState: $("context-state"),
-  contextData: $("context-data")
+  contextData: $("context-data"),
+  contextActions: $("context-actions"),
+  contextUseInput: $("context-use-input"),
+  contextUseOutput: $("context-use-output"),
+  contextDisclosure: document.querySelector(".context-disclosure")
 };
 
 let web3;
@@ -203,6 +213,10 @@ async function connectWallet() {
     provider.on?.("accountChanged", onWalletAccountChanged);
     renderWallet();
     setInlineState(refs.quoteState, "Wallet connected. Check the amount and request a Jupiter order.", "success");
+    if (currentOrder?.quoteOnly) {
+      refs.reviewConnectWallet.classList.add("hidden");
+      setText(refs.instructionEmptyCopy, "Wallet connected. Get a fresh quote to inspect its transaction instructions.");
+    }
     void loadBalance();
   } catch (error) {
     renderWallet();
@@ -224,6 +238,10 @@ function onWalletAccountChanged(publicKey) {
 
 async function loadBalance() {
   const balanceElement = $("input-balance");
+  if (refs.inputToken.value !== "SOL") {
+    setText(balanceElement, `${TOKEN[refs.inputToken.value].symbol} balance not shown`);
+    return;
+  }
   setText(balanceElement, "SOL balance loading");
   try {
     const connection = createConnection();
@@ -256,8 +274,11 @@ function invalidateOrder(message = "") {
   orderCreatedAt = 0;
   clearInterval(orderTimer);
   refs.quoteSummary.classList.add("hidden");
+  refs.quoteHelp.classList.remove("hidden");
   refs.instructionPanel.classList.add("hidden");
   refs.instructionEmpty.classList.remove("hidden");
+  refs.instructionEmptyCopy.textContent = "Get a quote to see its instructions here. Unknown programs are shown by address.";
+  refs.reviewConnectWallet.classList.add("hidden");
   refs.executionSuccess.classList.add("hidden");
   refs.reviewCheckbox.checked = false;
   refs.signButton.disabled = true;
@@ -268,42 +289,61 @@ function invalidateOrder(message = "") {
 }
 
 function setPairSelection(changed) {
-  const input = refs.inputToken.value;
-  const output = refs.outputToken.value;
+  let input = refs.inputToken.value;
+  let output = refs.outputToken.value;
   if (input === output) {
-    if (changed === "input") refs.outputToken.value = input === "SOL" ? "USDC" : "SOL";
-    else refs.inputToken.value = output === "SOL" ? "USDC" : "SOL";
+    if (input === "SOL" || input === "USDC") {
+      const alternative = input === "SOL" ? "USDC" : "SOL";
+      if (changed === "input") refs.outputToken.value = alternative;
+      else refs.inputToken.value = alternative;
+      input = refs.inputToken.value;
+      output = refs.outputToken.value;
+    } else {
+      renderTokenIcons();
+      invalidateOrder("Choose two different tokens.");
+      setInlineState(refs.quoteState, "Choose two different tokens.", "error");
+      return;
+    }
   }
   renderTokenIcons();
   invalidateOrder("Swap pair changed. Request a fresh quote.");
+  if (walletAddress) void loadBalance();
 }
 
-function renderTokenIcons(inputSymbol = refs.inputToken.value, outputSymbol = refs.outputToken.value) {
-  document.querySelectorAll('[data-token-icon="input"], [data-summary-icon="input"]')
-    .forEach((image) => { image.src = TOKEN[inputSymbol].icon; });
-  document.querySelectorAll('[data-token-icon="output"], [data-summary-icon="output"]')
-    .forEach((image) => { image.src = TOKEN[outputSymbol].icon; });
+function renderTokenIcons(inputKey = refs.inputToken.value, outputKey = refs.outputToken.value) {
+  const setIcons = (selector, tokenKey) => {
+    const icon = TOKEN[tokenKey]?.icon;
+    document.querySelectorAll(selector).forEach((image) => {
+      image.hidden = !icon;
+      if (icon) image.src = icon;
+    });
+  };
+  setIcons('[data-token-icon="input"], [data-summary-icon="input"]', inputKey);
+  setIcons('[data-token-icon="output"], [data-summary-icon="output"]', outputKey);
 }
 
-function renderQuote(order, inputSymbol, outputSymbol) {
-  renderTokenIcons(inputSymbol, outputSymbol);
-  const inputDecimals = TOKEN[inputSymbol].decimals;
-  const outputDecimals = TOKEN[outputSymbol].decimals;
-  const inputPrice = getTokenPrice(inputSymbol, order);
-  const outputPrice = getTokenPrice(outputSymbol, order);
+function renderQuote(order, inputKey, outputKey, quoteOnly) {
+  const inputToken = TOKEN[inputKey];
+  const outputToken = TOKEN[outputKey];
+  renderTokenIcons(inputKey, outputKey);
+  const inputDecimals = inputToken.decimals;
+  const outputDecimals = outputToken.decimals;
+  const inputPrice = getTokenPrice(inputKey, order);
+  const outputPrice = getTokenPrice(outputKey, order);
   const formattedInput = numbers.tokenAmount(order.inAmount, inputDecimals, inputPrice, "detailed");
   const formattedOutput = numbers.tokenAmount(order.outAmount, outputDecimals, outputPrice, "detailed");
   refs.outputAmount.textContent = formattedOutput.display;
-  refs.outputAmount.setAttribute("aria-label", `${formattedOutput.ariaLabel} ${outputSymbol}`);
+  refs.outputAmount.setAttribute("aria-label", `${formattedOutput.ariaLabel} ${outputToken.symbol}`);
   refs.outputAmount.title = formattedOutput.raw || "";
   setText(refs.summaryInput, formattedInput.display);
-  refs.summaryInput.setAttribute("aria-label", `${formattedInput.ariaLabel} ${inputSymbol}`);
+  refs.summaryInput.setAttribute("aria-label", `${formattedInput.ariaLabel} ${inputToken.symbol}`);
   refs.summaryInput.title = formattedInput.raw || "";
-  setText(refs.summaryInputToken, inputSymbol);
+  setText(refs.summaryInputToken, inputToken.symbol);
   setText(refs.summaryOutput, formattedOutput.display);
-  refs.summaryOutput.setAttribute("aria-label", `${formattedOutput.ariaLabel} ${outputSymbol}`);
+  refs.summaryOutput.setAttribute("aria-label", `${formattedOutput.ariaLabel} ${outputToken.symbol}`);
   refs.summaryOutput.title = formattedOutput.raw || "";
-  setText(refs.summaryOutputToken, outputSymbol);
+  setText(refs.summaryOutputToken, outputToken.symbol);
+  setText(refs.quoteKind, quoteOnly ? "JUPITER ESTIMATE" : "JUPITER ORDER");
   setText(refs.quoteRouter, order.router ? `Router · ${String(order.router).slice(0, 40)}` : "Router not provided");
   setText(refs.quoteImpact, numbers.percent(order.priceImpact));
   setText(refs.quoteSlippage, typeof order.slippageBps === "number"
@@ -315,17 +355,21 @@ function renderQuote(order, inputSymbol, outputSymbol) {
   setText(refs.quoteMode, order.mode || "Not provided");
   if (order.otherAmountThreshold) {
     const minimum = numbers.tokenAmount(order.otherAmountThreshold, outputDecimals, outputPrice, "detailed");
-    setText(refs.quoteMinimum, `${minimum.display} ${outputSymbol}`);
-    refs.quoteMinimum.setAttribute("aria-label", `${minimum.ariaLabel} ${outputSymbol}`);
+    setText(refs.quoteMinimum, `${minimum.display} ${outputToken.symbol}`);
+    refs.quoteMinimum.setAttribute("aria-label", `${minimum.ariaLabel} ${outputToken.symbol}`);
     refs.quoteMinimum.title = minimum.raw || "";
   } else {
     setText(refs.quoteMinimum, "Not provided");
   }
   const approximate = formattedInput.approximate || formattedOutput.approximate;
   const notice = refs.quoteSummary.querySelector(".quote-notice");
-  notice.textContent = approximate
-    ? "This is Jupiter’s order, not a guarantee of execution. A price can change before it lands. Display precision is approximate where USD reference data is unavailable."
+  const quoteNotice = quoteOnly
+    ? "Indicative Jupiter estimate only — no transaction was created. Price and availability can change."
     : "This is Jupiter’s order, not a guarantee of execution. A price can change before it lands.";
+  notice.textContent = approximate
+    ? `${quoteNotice} Display precision is approximate where USD reference data is unavailable.`
+    : quoteNotice;
+  refs.quoteHelp.classList.add("hidden");
   refs.quoteSummary.classList.remove("hidden");
 }
 
@@ -338,33 +382,30 @@ function tokenPriceFromUsd(usdValue, rawAmount, decimals) {
   return Number.isFinite(price) && price > 0 ? price : null;
 }
 
-function getTokenPrice(symbol, order) {
-  const mint = TOKEN[symbol].mint;
+function getTokenPrice(tokenKey, order) {
+  const mint = TOKEN[tokenKey].mint;
   if (latestContext?.address === mint && Number.isFinite(Number(latestContext.priceUsd)) && Number(latestContext.priceUsd) > 0) {
     return Number(latestContext.priceUsd);
   }
-  if (symbol === order.inputSymbol) return tokenPriceFromUsd(order.inUsdValue, order.inAmount, TOKEN[symbol].decimals);
-  return tokenPriceFromUsd(order.outUsdValue, order.outAmount, TOKEN[symbol].decimals)
-    ?? tokenPriceFromUsd(order.inUsdValue, order.outAmount, TOKEN[symbol].decimals);
+  if (tokenKey === order.inputKey) return tokenPriceFromUsd(order.inUsdValue, order.inAmount, TOKEN[tokenKey].decimals);
+  return tokenPriceFromUsd(order.outUsdValue, order.outAmount, TOKEN[tokenKey].decimals)
+    ?? tokenPriceFromUsd(order.inUsdValue, order.outAmount, TOKEN[tokenKey].decimals);
 }
 
 async function requestQuote(event) {
   event.preventDefault();
   if (busy) return;
-  if (!walletAddress || !walletProvider) {
-    setInlineState(refs.quoteState, "Connect a wallet before requesting an executable Jupiter order.", "error");
-    return;
-  }
-  const inputSymbol = refs.inputToken.value;
-  const outputSymbol = refs.outputToken.value;
-  if (inputSymbol === outputSymbol) {
+  const hasWallet = Boolean(walletAddress && walletProvider);
+  const inputKey = refs.inputToken.value;
+  const outputKey = refs.outputToken.value;
+  if (inputKey === outputKey) {
     setInlineState(refs.quoteState, "Choose two different tokens.", "error");
     return;
   }
 
   let amount;
   try {
-    amount = parseAmount(refs.inputAmount.value, TOKEN[inputSymbol].decimals);
+    amount = parseAmount(refs.inputAmount.value, TOKEN[inputKey].decimals);
   } catch (error) {
     setInlineState(refs.quoteState, error.message, "error");
     return;
@@ -372,39 +413,67 @@ async function requestQuote(event) {
 
   invalidateOrder();
   const requestId = ++orderRequestId;
+  const inputToken = TOKEN[inputKey];
+  const outputToken = TOKEN[outputKey];
+  const baseMints = [SOL, USDC];
+  const contextToken = !baseMints.includes(outputToken.mint)
+    ? outputToken
+    : !baseMints.includes(inputToken.mint)
+      ? inputToken
+      : outputToken;
+  refs.contextDisclosure.open = true;
+  void loadTokenContext(contextToken.mint, { expand: true });
+
   busy = true;
   busyMode = "quote";
   refs.quoteButton.disabled = true;
   refs.quoteButton.setAttribute("aria-busy", "true");
-  refs.quoteButton.textContent = "Requesting live order…";
-  setInlineState(refs.quoteState, "Requesting an executable order from Jupiter.", "loading");
+  refs.quoteButton.textContent = hasWallet ? "Requesting live order…" : "Requesting live estimate…";
+  setInlineState(refs.quoteState, hasWallet
+    ? "Requesting an executable order from Jupiter."
+    : "Requesting a walletless Jupiter estimate.", "loading");
   try {
     const params = new URLSearchParams({
-      inputMint: TOKEN[inputSymbol].mint,
-      outputMint: TOKEN[outputSymbol].mint,
-      amount,
-      taker: walletAddress
+      inputMint: inputToken.mint,
+      outputMint: outputToken.mint,
+      amount
     });
+    if (hasWallet) params.set("taker", walletAddress);
     const response = await fetch(`/api/order?${params}`, { headers: { Accept: "application/json" }, cache: "no-store" });
     const payload = await response.json().catch(() => null);
     if (requestId !== orderRequestId) return;
     if (!response.ok) throw new Error(payload?.error || `Jupiter request failed (${response.status}).`);
-    if (payload?.source !== "Jupiter" || !payload.requestId || !payload.transaction || !/^[1-9]\d*$/.test(String(payload.outAmount))) {
-      throw new Error("Jupiter did not return a complete executable order. No transaction is available to sign.");
+    if (payload?.source !== "Jupiter" || !payload.requestId || !/^[1-9]\d*$/.test(String(payload.outAmount))) {
+      throw new Error("Jupiter did not return a complete quote.");
     }
-    if (payload.inputMint !== TOKEN[inputSymbol].mint || payload.outputMint !== TOKEN[outputSymbol].mint) {
+    if (payload.inputMint !== inputToken.mint || payload.outputMint !== outputToken.mint) {
       throw new Error("The order token pair differs from your selection. No transaction is available to sign.");
     }
+    if (hasWallet && !payload.transaction) {
+      throw new Error("Jupiter did not return an executable order. No transaction is available to sign.");
+    }
+
+    const quoteOnly = !hasWallet;
     const receivedAt = Date.now();
-    const decoded = await decodeOrder(payload);
+    const decoded = quoteOnly ? null : await decodeOrder(payload);
     if (requestId !== orderRequestId) return;
-    currentOrder = { ...payload, decoded, inputSymbol, outputSymbol };
+    currentOrder = { ...payload, decoded, inputKey, outputKey, quoteOnly };
     orderCreatedAt = receivedAt;
-    renderQuote(currentOrder, inputSymbol, outputSymbol);
-    renderInstructions(decoded, inputSymbol, outputSymbol);
-    refs.instructionEmpty.classList.add("hidden");
-    refs.instructionPanel.classList.remove("hidden");
-    setInlineState(refs.quoteState, "Jupiter returned a live order. Review every instruction and quote detail.", "success");
+    renderQuote(currentOrder, inputKey, outputKey, quoteOnly);
+    if (decoded) {
+      renderInstructions(decoded, inputKey, outputKey);
+      refs.instructionEmpty.classList.add("hidden");
+      refs.instructionPanel.classList.remove("hidden");
+      refs.reviewConnectWallet.classList.add("hidden");
+      setInlineState(refs.quoteState, "Jupiter returned a live order. Review every instruction and quote detail.", "success");
+    } else {
+      refs.instructionPanel.classList.add("hidden");
+      refs.instructionEmpty.classList.remove("hidden");
+      refs.instructionEmptyCopy.textContent = "This estimate has no transaction attached. Connect a wallet and request a fresh quote to inspect its exact instructions.";
+      refs.reviewConnectWallet.classList.remove("hidden");
+      refs.signButton.disabled = true;
+      setInlineState(refs.quoteState, "Jupiter estimate ready.", "success");
+    }
     updateOrderAge();
     orderTimer = setInterval(updateOrderAge, 1000);
   } catch (error) {
@@ -427,7 +496,7 @@ function updateOrderAge() {
   if (!currentOrder) return;
   setText(refs.quoteAge, `· ${formatAge(orderCreatedAt)}`);
   const expiredByApp = Date.now() - orderCreatedAt > MAX_QUOTE_AGE_MS;
-  refs.signButton.disabled = !refs.reviewCheckbox.checked || expiredByApp || busy;
+  refs.signButton.disabled = currentOrder.quoteOnly || !refs.reviewCheckbox.checked || expiredByApp || busy;
   if (expiredByApp) {
     setInlineState(refs.executeState, "This app requires a fresh order after 30 seconds. Request a new quote before signing.", "error");
   } else if (refs.executeState.dataset.kind === "error" && !busy) {
@@ -597,7 +666,9 @@ function createInstructionElement(index, instruction) {
   return item;
 }
 
-function renderInstructions(decoded, inputSymbol, outputSymbol) {
+function renderInstructions(decoded, inputKey, outputKey) {
+  const inputToken = TOKEN[inputKey];
+  const outputToken = TOKEN[outputKey];
   refs.instructionList.replaceChildren(...decoded.instructions.map((instruction, index) =>
     createInstructionElement(index, instruction)
   ));
@@ -607,12 +678,12 @@ function renderInstructions(decoded, inputSymbol, outputSymbol) {
   ).length;
   const output = numbers.tokenAmount(
     currentOrder?.outAmount,
-    TOKEN[outputSymbol].decimals,
-    getTokenPrice(outputSymbol, currentOrder),
+    outputToken.decimals,
+    getTokenPrice(outputKey, currentOrder),
     "detailed"
   );
   setText(refs.interpretation,
-    `This unsigned transaction was returned with Jupiter’s order to swap ${refs.inputAmount.value} ${inputSymbol} for an estimated ${output.display} ${outputSymbol}. ${unknownCount ? `${unknownCount} program${unknownCount === 1 ? " is" : "s are"} not recognized and shown by address.` : "All top-level program IDs are recognized, but this is not a safety assessment."}`
+    `This unsigned transaction was returned with Jupiter’s order to swap ${refs.inputAmount.value} ${inputToken.symbol} for an estimated ${output.display} ${outputToken.symbol}. ${unknownCount ? `${unknownCount} program${unknownCount === 1 ? " is" : "s are"} not recognized and shown by address.` : "All top-level program IDs are recognized, but this is not a safety assessment."}`
   );
 }
 
@@ -621,9 +692,50 @@ function formatContextField(value, formatter = String) {
   return formatter(value);
 }
 
+function registerContextToken(token) {
+  const address = String(token.address || "");
+  const existingKey = Object.keys(TOKEN).find((key) => TOKEN[key].mint === address);
+  if (existingKey === "SOL" || existingKey === "USDC") return existingKey;
+
+  if (!address || token.decimals === null || token.decimals === undefined || token.decimals === "") return null;
+  const decimals = Number(token.decimals);
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) return null;
+
+  const symbol = String(token.symbol || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9._-]/g, "")
+    .slice(0, 16) || "TOKEN";
+  TOKEN[address] = {
+    mint: address,
+    decimals,
+    symbol,
+    name: String(token.name || "CoinGecko token"),
+    icon: null
+  };
+
+  for (const select of [refs.inputToken, refs.outputToken]) {
+    if (Array.from(select.options).some((option) => option.value === address)) continue;
+    const option = document.createElement("option");
+    option.value = address;
+    option.textContent = `${symbol} · ${compactAddress(address, 4)}`;
+    select.append(option);
+  }
+  return address;
+}
+
 function fillContext(payload) {
   const token = payload.token;
-  latestContext = { address: refs.contextAddress.value.trim(), priceUsd: token.priceUsd };
+  const address = String(token.address || refs.contextAddress.value.trim());
+  refs.contextAddress.value = address;
+  const fetchedAtMs = Date.parse(payload.fetchedAt);
+  latestContext = {
+    address,
+    priceUsd: token.priceUsd,
+    fetchedAt: Number.isFinite(fetchedAtMs) ? fetchedAtMs : Date.now()
+  };
+  const tokenKey = registerContextToken(token);
+  refs.contextActions.classList.toggle("hidden", !tokenKey);
   setText($("context-symbol"), token.symbol ? String(token.symbol).toUpperCase() : "Unknown token");
   setText($("context-name"), token.name || "Name not provided");
   const price = token.priceUsd === null || token.priceUsd === undefined
@@ -641,24 +753,40 @@ function fillContext(payload) {
   setText($("context-mint-authority"), formatContextField(token.mintAuthority, (value) => value === null ? "None reported" : compactAddress(String(value))));
   setText($("context-freeze-authority"), formatContextField(token.freezeAuthority, (value) => value === null ? "None reported" : compactAddress(String(value))));
   setText($("context-pool"), payload.topPool?.name || payload.topPool?.address || "Not provided");
-  const fetchedAt = Date.parse(payload.fetchedAt);
-  setText($("context-updated"), Number.isFinite(fetchedAt) ? `Retrieved ${new Date(fetchedAt).toLocaleString()}` : "Retrieval time not provided");
+  setText($("context-updated"), Number.isFinite(fetchedAtMs) ? `Retrieved ${new Date(fetchedAtMs).toLocaleString()}` : "Retrieval time not provided");
   const lastTrade = Date.parse(token.lastTradeTimestamp ?? "");
   const isStale = Number.isFinite(lastTrade) && Date.now() - lastTrade > 24 * 60 * 60 * 1000;
   $("context-stale").classList.toggle("hidden", !isStale);
   refs.contextData.classList.remove("hidden");
+  if (currentOrder
+    && [currentOrder.inputKey, currentOrder.outputKey].some((key) => TOKEN[key]?.mint === address)) {
+    renderQuote(currentOrder, currentOrder.inputKey, currentOrder.outputKey, currentOrder.quoteOnly);
+    if (!currentOrder.quoteOnly) renderInstructions(currentOrder.decoded, currentOrder.inputKey, currentOrder.outputKey);
+  }
+  return tokenKey;
 }
 
-async function loadTokenContext() {
-  const address = refs.contextAddress.value.trim();
+async function loadTokenContext(addressOverride, options = {}) {
+  const address = typeof addressOverride === "string"
+    ? addressOverride.trim()
+    : refs.contextAddress.value.trim();
   if (!address) {
     setContextState("Enter a Solana token mint address.", "error");
+    return;
+  }
+  refs.contextAddress.value = address;
+  if (options.expand) refs.contextDisclosure.open = true;
+  if (latestContext?.address === address
+    && Date.now() - latestContext.fetchedAt < 60_000
+    && !refs.contextData.classList.contains("hidden")) {
+    setContextState("CoinGecko context is loaded for this mint. It is not a safety verdict.", "");
     return;
   }
   const requestId = ++contextRequestId;
   refs.contextButton.disabled = true;
   refs.contextButton.setAttribute("aria-busy", "true");
   refs.contextButton.textContent = "Loading context…";
+  refs.contextActions.classList.add("hidden");
   refs.contextData.classList.add("hidden");
   setContextState("Requesting token and pool context from CoinGecko.", "loading");
   try {
@@ -670,8 +798,14 @@ async function loadTokenContext() {
     if (requestId !== contextRequestId) return;
     if (!response.ok) throw new Error(payload?.error || `CoinGecko request failed (${response.status}).`);
     if (payload?.source !== "CoinGecko" || !payload.token) throw new Error("CoinGecko returned incomplete token context.");
-    fillContext(payload);
-    setContextState("CoinGecko response received. Context is not a safety verdict or transaction simulation.", "");
+    if (payload.token.address && payload.token.address !== address) {
+      throw new Error("CoinGecko returned context for a different mint.");
+    }
+    const tokenKey = fillContext(payload);
+    setContextState(tokenKey
+      ? "CoinGecko context is ready. Add this token to either side of your swap. This is not a safety verdict."
+      : "Context is available, but token decimals are missing or unsupported; this mint cannot be added to the swap.",
+    tokenKey ? "" : "error");
   } catch (error) {
     if (requestId === contextRequestId) setContextState(error?.message || "Could not load token context. Retry.", "error");
   } finally {
@@ -683,8 +817,20 @@ async function loadTokenContext() {
   }
 }
 
+function useContextToken(side) {
+  const address = latestContext?.address;
+  const tokenKey = Object.keys(TOKEN).find((key) => TOKEN[key].mint === address);
+  if (!tokenKey) {
+    setContextState("Load CoinGecko context with token decimals before adding a mint to the swap.", "error");
+    return;
+  }
+  const select = side === "input" ? refs.inputToken : refs.outputToken;
+  select.value = tokenKey;
+  setPairSelection(side);
+}
+
 async function signAndExecute() {
-  if (!currentOrder || !walletProvider || !walletAddress || busy) return;
+  if (!currentOrder || currentOrder.quoteOnly || !currentOrder.transaction || !walletProvider || !walletAddress || busy) return;
   if (Date.now() - orderCreatedAt > MAX_QUOTE_AGE_MS) {
     updateOrderAge();
     return;
@@ -827,7 +973,10 @@ refs.outputToken.addEventListener("change", () => setPairSelection("output"));
 renderTokenIcons();
 refs.reviewCheckbox.addEventListener("change", updateOrderAge);
 refs.signButton.addEventListener("click", signAndExecute);
-refs.contextButton.addEventListener("click", loadTokenContext);
+refs.reviewConnectWallet.addEventListener("click", connectWallet);
+refs.contextButton.addEventListener("click", () => { void loadTokenContext(); });
+refs.contextUseInput.addEventListener("click", () => useContextToken("input"));
+refs.contextUseOutput.addEventListener("click", () => useContextToken("output"));
 refs.contextAddress.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();

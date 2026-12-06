@@ -16,17 +16,17 @@ module.exports = async function order(req, res) {
   if (!isBaseUnits(amount)) {
     return sendJson(res, 400, { error: "Enter a positive amount within the supported token range." });
   }
-  if (!isSolanaAddress(taker)) {
-    return sendJson(res, 400, { error: "Connect a valid Solana wallet before requesting an executable quote." });
+  if (taker && !isSolanaAddress(taker)) {
+    return sendJson(res, 400, { error: "Connect a valid Solana wallet before requesting an executable order." });
   }
 
   const params = new URLSearchParams({
     inputMint,
     outputMint,
     amount,
-    taker,
     maxSupportedTransactionVersion: "0"
   });
+  if (taker) params.set("taker", taker);
   const headers = { Accept: "application/json" };
   if (process.env.JUPITER_API_KEY) {
     headers["x-api-key"] = process.env.JUPITER_API_KEY;

@@ -164,6 +164,29 @@ test("Jupiter order forwards validated quote parameters and labels the returned 
   });
 });
 
+test("Jupiter returns a walletless estimate without forwarding a taker", async () => {
+  let requestUrl;
+  const res = await withFetch(async (url) => {
+    requestUrl = new URL(String(url));
+    return jsonResponse(200, {
+      requestId: "quote-12345678",
+      transaction: null,
+      inputMint: SOL,
+      outputMint: USDC,
+      inAmount: "1000000000",
+      outAmount: "150000000"
+    });
+  }, () => invoke(order, {
+    query: { inputMint: SOL, outputMint: USDC, amount: "1000000000" }
+  }));
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.payload.source, "Jupiter");
+  assert.equal(res.payload.transaction, null);
+  assert.equal(res.payload.outAmount, "150000000");
+  assert.equal(requestUrl.searchParams.has("taker"), false);
+});
+
 test("Jupiter order turns upstream rate limits into a recoverable response", async () => {
   await withEnv("JUPITER_API_KEY", undefined, async () => {
     const res = await withFetch(

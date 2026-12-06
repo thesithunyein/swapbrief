@@ -24,14 +24,14 @@ A swap screen can show a token pair, price, and route while leaving a beginner t
 
 ## Who it's for
 
-SwapBrief is for people using Solana wallets who want a clearer explanation of a proposed swap before they make their own signing decision. The first experience focuses on SOL and USDC, with optional CoinGecko context for a Solana token mint.
+SwapBrief is for people using Solana wallets who want a clearer explanation of a proposed swap before they make their own signing decision. SOL and USDC are ready to use; users can also look up a CoinGecko-supported mint and add it as either swap token.
 
 ## What it does
 
 SwapBrief brings three independently sourced views into one review flow:
 
-1. **Market context:** optional token and pool data from CoinGecko.
-2. **Live order:** a Jupiter Swap API v2 order, with quote details kept distinct from market data.
+1. **Market context:** token and pool data from CoinGecko, tied to a selected mint when available.
+2. **Live estimate or order:** a Jupiter Swap API v2 quote can be requested without a wallet; a connected wallet is needed for an executable order.
 3. **Transaction briefing:** a deterministic summary of recognized top-level instructions in the exact unsigned version-0 transaction. Unknown programs are shown as unknown, with their program address.
 
 After review, the user explicitly chooses **Sign and execute** in the app and approves signing in their wallet. Only the wallet-signed transaction is forwarded to Jupiter for execution. SwapBrief does not hold keys, sign transactions, or initiate trades on its own.
@@ -49,19 +49,19 @@ SwapBrief is an explainer, not a transaction simulator, auditor, investment reco
 
 ```mermaid
 flowchart TD
-    U[User chooses a swap] --> W[Connect Solana wallet]
-    W --> C{Optional token context?}
-    C -->|Yes| CG[Server route requests CoinGecko data]
-    CG --> CTX[Show timestamped context or explicit error]
-    C -->|Skip| J
-    CTX --> J[Jupiter Swap API v2 returns unsigned order]
-    J --> D[Browser decodes supported top-level instructions]
+    M[Look up a Solana mint with CoinGecko] --> T[Add supported mint as pay or receive token]
+    T --> U[Choose a pair and amount]
+    U --> C{Wallet connected?}
+    C -->|No| J[Request quote without taker]
+    J --> Q[Show live estimate; no transaction is created]
+    C -->|Yes| O[Jupiter returns an unsigned order]
+    O --> D[Browser decodes supported top-level instructions]
     D --> R[Review quote, instructions, and unknown programs]
     R --> A{User explicitly approves?}
     A -->|No| X[Stop; wallet does not sign]
     A -->|Yes| S[Wallet signs the transaction]
     S --> E[Server forwards signed transaction to Jupiter execute]
-    E --> O[Show Jupiter execution result and explorer link]
+    E --> DONE[Show Jupiter execution result and explorer link]
 ```
 
 ### System architecture
@@ -110,7 +110,7 @@ The browser never receives provider API keys. The transaction is not sent to `/a
 ## Product pages
 
 - `/` — product introduction, source overview, and centered FAQ.
-- `/app` — the swap review flow, with optional CoinGecko context in a collapsed disclosure.
+- `/app` — walletless Jupiter estimates, wallet-gated transaction review, and CoinGecko mint lookup for adding tokens.
 - `/docs` — product behavior, data sources, limitations, and privacy.
 - `/about` — a short, text-first description of SwapBrief.
 
@@ -133,7 +133,7 @@ npm run build
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `COINGECKO_API_KEY` | For optional token context | Server-side CoinGecko Pro access |
+| `COINGECKO_API_KEY` | For token context and mint lookup | Server-side CoinGecko Pro access |
 | `JUPITER_API_KEY` | If required by your Jupiter account or rate limits | Server-side Jupiter Swap API access |
 
 For production, configure these in Vercel Project Settings → Environment Variables. Do not paste keys into issues, pull requests, or chat. `.env.example` contains names only.
@@ -142,17 +142,17 @@ For production, configure these in Vercel Project Settings → Environment Varia
 
 ### CoinGecko
 
-The server-side `/api/coingecko` route requests CoinGecko Pro on-chain token data and token metadata for a supplied Solana mint. Available fields can include price, market cap/FDV, volume, aggregate reserve, top-pool details, verification/score fields, and authority fields. The response includes a fetch timestamp. Missing fields are kept empty; this data is market context, not a transaction simulation or safety verdict.
+The server-side `/api/coingecko` route requests CoinGecko Pro on-chain token data and token metadata for a supplied Solana mint. Available fields can include price, market cap/FDV, volume, aggregate reserve, top-pool details, verification/score fields, decimals, and authority fields. A supported mint with decimals can be added as either the pay or receive token; the resulting context stays tied to that exact mint. The response includes a fetch timestamp. Missing fields are kept empty; this data is market context, not a transaction simulation or safety verdict.
 
 The app places a linked “On-chain data powered by” CoinGecko attribution beside the returned context, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ### Jupiter
 
-`/api/order` validates the mint addresses, amount, and wallet address before requesting a Swap API v2 `/order`. The browser reviews the returned unsigned transaction. After explicit user approval and wallet signing, `/api/execute` validates the request shape and forwards the signed transaction and Jupiter request ID to `/execute`. Jupiter's execution response is shown separately from CoinGecko data.
+`/api/order` validates the mint addresses and amount before requesting a Swap API v2 `/order`. Without a connected wallet, SwapBrief omits `taker` and displays Jupiter's estimated output without creating or signing a transaction. With a connected wallet, it supplies the `taker`, decodes the returned unsigned transaction, and enables the explicit review-and-approve flow. After wallet approval and signing, `/api/execute` validates the request shape and forwards only the signed transaction and Jupiter request ID to `/execute`. Jupiter's execution response is shown separately from CoinGecko data.
 
 ### Solana wallet and instruction review
 
-The browser connects to a compatible Solana wallet such as Phantom on mainnet. A pinned `@solana/web3.js` release loaded from a public CDN is used to deserialize the version-0 transaction; a public Solana RPC resolves address lookup tables. If decoding dependencies or lookup-table resolution fail, the app does not present an incomplete instruction summary as complete or enable signing. SOL and USDC are the initial swap pair.
+The browser can show a quote without connecting a wallet. A compatible wallet such as Phantom on mainnet is required for executable orders and transaction review. A pinned `@solana/web3.js` release loaded from a public CDN is used to deserialize the version-0 transaction; a public Solana RPC resolves address lookup tables. If decoding dependencies or lookup-table resolution fail, the app does not present an incomplete instruction summary as complete or enable signing. SOL and USDC are the initial pair; supported CoinGecko mints can be added to either side.
 
 ## Security and privacy
 
@@ -214,9 +214,9 @@ The current image files are labeled placeholders, not captured product screensho
 ## Demo checklist
 
 - [ ] Open the app and confirm CoinGecko, Jupiter, and execution results have distinct source labels.
-- [ ] Connect a Solana wallet; verify the address is displayed without exposing more than needed.
-- [ ] Request optional context for a supported mint; check that missing fields remain unknown.
-- [ ] Request a Jupiter order and review amounts, route details, and the instruction summary.
+- [ ] Request a Jupiter estimate without connecting and verify the output amount and token are shown.
+- [ ] Look up a supported mint with CoinGecko, add it as a pay or receive token, and confirm the context matches the selected mint.
+- [ ] Connect a Solana wallet, request a fresh order, then review amounts, route details, and the instruction summary.
 - [ ] Confirm unknown programs are visible and not labeled safe.
 - [ ] Reject the wallet prompt once and verify the app does not submit a transaction.
 - [ ] If approving, verify the execution result and explorer link.

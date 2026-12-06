@@ -55,16 +55,16 @@
 
       <section id="overview">
         <h2>Overview</h2>
-        <p>SwapBrief combines three separate views of a proposed Solana swap: optional market information from CoinGecko, an executable order from Jupiter, and a deterministic summary of supported top-level instructions in that order’s unsigned transaction.</p>
+        <p>SwapBrief combines CoinGecko token and pool context with Jupiter swap quotes. You can get an estimated output without connecting a wallet; connect only when you want an executable order and a review of its unsigned transaction.</p>
         <p>These views are labeled independently. Market data is not a quote, a quote is not a transaction simulation, and an instruction label is not a safety verdict. Your wallet remains the authority for signing.</p>
       </section>
 
       <section id="quick-start">
         <h2>Start a swap review</h2>
         <ol class="docs-steps">
-          <li><strong>Connect a Solana wallet.</strong> The app needs your public address to request an executable order and read your SOL balance. Connecting does not sign a transaction.</li>
-          <li><strong>Choose the amount and pair.</strong> The first supported swap pair is SOL and USDC. The input amount is interpreted using that token’s on-chain decimals.</li>
-          <li><strong>Select Get quote.</strong> SwapBrief asks Jupiter for a current order. Review the estimated output and any quote details Jupiter provides.</li>
+          <li><strong>Choose a pair and amount.</strong> SOL and USDC are ready to use. To add another token, open CoinGecko context, look up its Solana mint, and choose whether it is the pay or receive token.</li>
+          <li><strong>Select Get quote.</strong> SwapBrief asks Jupiter for a current estimate without requiring a wallet. The output amount appears with the selected receive-token symbol.</li>
+          <li><strong>Connect a Solana wallet when you want transaction review.</strong> The app uses your public address to request an executable order and read your SOL balance. Connecting does not sign a transaction; request a fresh quote after connecting.</li>
           <li><strong>Read the transaction review.</strong> The app decodes the exact unsigned transaction returned with the order. Unknown program addresses remain clearly identified as unknown.</li>
           <li><strong>Make your own decision.</strong> Mark the review checkbox, select the signing action, and inspect the wallet’s transaction prompt. Reject it if anything does not match your expectations.</li>
         </ol>
@@ -73,7 +73,7 @@
 
       <section id="quote">
         <h2>Understand the quote</h2>
-        <p>The quote panel displays the order returned by Jupiter. Values are estimates and may change before execution. Some fields are optional; when Jupiter does not return a value, SwapBrief shows that it was not provided rather than inventing one.</p>
+        <p>Without a connected wallet, SwapBrief requests a Jupiter quote without a taker and displays the estimated receive amount. This quote-only response contains no transaction and cannot be signed. After connecting a wallet, request a fresh quote to receive an executable order. Values are estimates and may change before execution; fields Jupiter omits are shown as not provided.</p>
         <div class="docs-table-wrap">
           <table class="docs-table">
             <thead><tr><th scope="col">Field</th><th scope="col">What it means</th></tr></thead>
@@ -84,7 +84,7 @@
               <tr><th scope="row">Slippage</th><td>The order’s slippage setting when supplied by Jupiter.</td></tr>
               <tr><th scope="row">Network fee</th><td>The signature fee estimate when supplied. Other wallet or network costs may not be represented here.</td></tr>
               <tr><th scope="row">Minimum output</th><td>The order threshold, when present. It is not a promise that execution will succeed.</td></tr>
-              <tr><th scope="row">Quote age</th><td>How long ago this app received the order. SwapBrief requires a fresh order after 30 seconds.</td></tr>
+              <tr><th scope="row">Quote age</th><td>How long ago this app received the quote or order. An executable order must be refreshed after 30 seconds.</td></tr>
             </tbody>
           </table>
         </div>
@@ -102,9 +102,9 @@
       </section>
 
       <section id="context">
-        <h2>Optional token details</h2>
-        <p>Open <strong>Token details</strong> below the swap panel and enter a Solana mint address to request CoinGecko context. This lookup is optional and is separate from the selected swap pair and Jupiter order; it is not automatically matched to the transaction.</p>
-        <p>Depending on what CoinGecko returns, details can include price, market capitalization or fully diluted valuation, 24-hour volume, total reserve, a top pool, verification or score fields, and mint or freeze authority data. The response includes its retrieval time.</p>
+        <h2>CoinGecko token context</h2>
+        <p>Open <strong>Add a Solana token</strong>, enter a mint supported by CoinGecko, and load its context. If CoinGecko provides usable decimals, add that token as the pay or receive side of the swap. When you request a quote, the app loads context for the selected non-base token (or the receive token for the initial SOL/USDC pair) and keeps the mint associated with that data.</p>
+        <p>Depending on what CoinGecko returns, details can include price, market capitalization or fully diluted valuation, 24-hour volume, total reserve, a top pool, verification or score fields, decimals, and mint or freeze authority data. The response includes its retrieval time.</p>
         <p>“Unknown” means the source did not provide a value. A verification field or score is not a safety rating, and token or pool context is not a transaction simulation.</p>
       </section>
 
@@ -126,8 +126,8 @@
           <table class="docs-table">
             <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Request path</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Jupiter Swap API v2</th><td>Order creation and execution of a wallet-signed transaction.</td><td><code>/api/order</code>, <code>/api/execute</code></td></tr>
-              <tr><th scope="row">CoinGecko Pro</th><td>Optional Solana token metadata and market/pool context.</td><td><code>/api/coingecko</code></td></tr>
+              <tr><th scope="row">Jupiter Swap API v2</th><td>Walletless quote estimates, executable orders, and execution of a wallet-signed transaction.</td><td><code>/api/order</code>, <code>/api/execute</code></td></tr>
+              <tr><th scope="row">CoinGecko Pro</th><td>Solana token metadata and market/pool context used to add and review supported mints.</td><td><code>/api/coingecko</code></td></tr>
               <tr><th scope="row">Connected wallet</th><td>Public address, user-approved signing, and wallet connection state.</td><td>Browser wallet provider</td></tr>
               <tr><th scope="row">Solana RPC</th><td>SOL balance and version-0 address lookup table resolution.</td><td>Public mainnet RPC</td></tr>
             </tbody>
@@ -140,7 +140,7 @@
         <h2>Privacy and security</h2>
         <ul>
           <li>Never enter a seed phrase or private key into SwapBrief. The app does not need them.</li>
-          <li>Your wallet address is used to request the order and balance. The token mint you submit is sent through the CoinGecko proxy for lookup.</li>
+          <li>Your wallet address is used only when requesting an executable order or balance. A mint selected or looked up in the app is sent through the CoinGecko proxy for context.</li>
           <li>CoinGecko and Jupiter API keys belong in server-side environment variables, not the browser bundle.</li>
           <li>SwapBrief does not custody funds, autonomously trade, or sign transactions.</li>
         </ul>
@@ -150,11 +150,11 @@
       <section id="troubleshooting">
         <h2>Troubleshooting</h2>
         <dl class="docs-troubleshooting">
-          <div><dt>No wallet is detected</dt><dd>Install or unlock a compatible Solana wallet, then reload the app and connect it.</dd></div>
-          <div><dt>Jupiter cannot create an order</dt><dd>Check the amount and token pair, confirm your wallet is connected, and try again after a short wait. Rate limits or provider availability can interrupt requests.</dd></div>
+          <div><dt>No wallet is detected</dt><dd>You can still request a walletless estimate. Install or unlock a compatible Solana wallet and connect it only when you want instruction review and signing.</dd></div>
+          <div><dt>Jupiter cannot create a quote or order</dt><dd>Check the amount and token pair, then try again after a short wait. Rate limits or provider availability can interrupt requests. An executable order requires a connected wallet.</dd></div>
           <div><dt>The quote is stale</dt><dd>Request a new quote. Orders are cleared after 30 seconds and after changing the wallet, pair, or amount.</dd></div>
           <div><dt>Transaction instructions cannot be reviewed</dt><dd>Check your connection and reload so the transaction decoder and lookup tables can load. Do not sign an order that has no complete review.</dd></div>
-          <div><dt>CoinGecko context is unavailable</dt><dd>Confirm the mint address and server configuration. Context is optional; missing data does not prevent you from reviewing a Jupiter order.</dd></div>
+          <div><dt>CoinGecko context is unavailable</dt><dd>Confirm the mint address and server configuration. A Jupiter estimate for the initial pair can still work; adding a new mint requires CoinGecko token metadata and decimals.</dd></div>
           <div><dt>Execution status is unclear</dt><dd>Check wallet activity and the transaction explorer before retrying. A network timeout does not prove that a signed transaction was not submitted.</dd></div>
         </dl>
       </section>
@@ -170,7 +170,7 @@ npm run build</code></pre>
           <table class="docs-table">
             <thead><tr><th scope="col">Variable</th><th scope="col">Purpose</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>COINGECKO_API_KEY</code></th><td>Optional token-context access through CoinGecko Pro.</td></tr>
+              <tr><th scope="row"><code>COINGECKO_API_KEY</code></th><td>Token-context lookup and mint metadata through CoinGecko Pro.</td></tr>
               <tr><th scope="row"><code>JUPITER_API_KEY</code></th><td>Optional unless required by the Jupiter account or its rate limits.</td></tr>
             </tbody>
           </table>
@@ -182,7 +182,7 @@ npm run build</code></pre>
         <h2>Support and limitations</h2>
         <ul>
           <li>Network: Solana mainnet.</li>
-          <li>Swap pair: SOL and USDC.</li>
+          <li>Initial swap pair: SOL and USDC; additional pairs require CoinGecko-supported mints with decimals.</li>
           <li>Token-context lookup: a Solana mint address supported by CoinGecko.</li>
           <li>Instruction review: supported top-level instructions in the exact unsigned version-0 order.</li>
         </ul>
