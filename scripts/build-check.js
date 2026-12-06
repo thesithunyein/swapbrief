@@ -87,7 +87,6 @@ if (about.includes("/landing-visuals/")) {
 }
 for (const file of [
   "public/landing-visuals/swapbrief-crystal.png",
-  "public/landing-visuals/swapbrief-loop.png",
   "public/landing-visuals/icon-lock.png",
   "public/landing-visuals/icon-percent.png",
   "public/landing-visuals/icon-chart.png"
