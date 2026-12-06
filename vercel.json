@@ -3,11 +3,13 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
-    { "source": "/docs", "destination": "/docs.html" }
+    { "source": "/docs", "destination": "/docs.html" },
+    { "source": "/about", "destination": "/about.html" }
   ],
   "redirects": [
     { "source": "/app/", "destination": "/app", "permanent": true },
-    { "source": "/docs/", "destination": "/docs", "permanent": true }
+    { "source": "/docs/", "destination": "/docs", "permanent": true },
+    { "source": "/about/", "destination": "/about", "permanent": true }
   ],
   "headers": [
     {

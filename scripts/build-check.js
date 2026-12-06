@@ -9,6 +9,7 @@ const requiredFiles = [
   "index.html",
   "app.html",
   "docs.html",
+  "about.html",
   "app.js",
   "styles.css",
   "favicon.svg",
@@ -23,6 +24,7 @@ const staticFiles = [
   "index.html",
   "app.html",
   "docs.html",
+  "about.html",
   "app.js",
   "styles.css",
   "favicon.svg",
@@ -51,6 +53,7 @@ for (const file of jsFiles) {
 const landing = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const docs = fs.readFileSync(path.join(root, "docs.html"), "utf8");
+const about = fs.readFileSync(path.join(root, "about.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 if (!css.includes("#5167FC")) {
   throw new Error("Build check failed. The selected brand blue is missing from styles.css.");
@@ -67,10 +70,26 @@ for (const [page, requiredText] of [
   [app, "static.datapi.jup.ag/token-icons/"],
   [landing, "static.datapi.jup.ag/token-icons/"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
-  [docs, "Frequently asked."]
+  [docs, "Frequently asked."],
+  [about, "WHY SWAPBRIEF"],
+  [about, "Unknown means unknown."],
+  [about, "/about-visuals/swapbrief-crystal.png"],
+  [about, "/about-visuals/icon-lock.png"]
 ]) {
   if (!page.includes(requiredText)) {
     throw new Error(`Build check failed. Missing page content: ${requiredText}`);
+  }
+  for (const file of [
+    "public/about-visuals/swapbrief-crystal.png",
+    "public/about-visuals/swapbrief-loop.png",
+    "public/about-visuals/icon-lock.png",
+    "public/about-visuals/icon-percent.png",
+    "public/about-visuals/icon-shield.png",
+    "public/about-visuals/icon-chart.png"
+  ]) {
+    if (!fs.existsSync(path.join(root, file))) {
+      throw new Error(`Build check failed. Missing supplied visual asset: ${file}`);
+    }
   }
 }
 

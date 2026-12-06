@@ -10,6 +10,7 @@ const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
   ".svg": "image/svg+xml"
 };
 
@@ -32,21 +33,28 @@ function serveStatic(req, res, pathname) {
     "/app": "/app.html",
     "/app/": "/app.html",
     "/docs": "/docs.html",
-    "/docs/": "/docs.html"
+    "/docs/": "/docs.html",
+    "/about": "/about.html",
+    "/about/": "/about.html"
   };
   const decodedPath = decodeURIComponent(pathname);
   const requestedPath = routeAliases[decodedPath] ?? (decodedPath === "/" ? "/index.html" : decodedPath);
   const file = path.resolve(root, `.${requestedPath}`);
-  if (!file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+  const publicRoot = path.resolve(root, "public");
+  const publicFile = path.resolve(publicRoot, `.${requestedPath}`);
+  const isRootFile = file.startsWith(`${root}${path.sep}`);
+  const isPublicFile = publicFile.startsWith(`${publicRoot}${path.sep}`);
+  const resolvedFile = isRootFile && fs.existsSync(file) ? file : (isPublicFile ? publicFile : file);
+  if ((!isRootFile && !isPublicFile) || !fs.existsSync(resolvedFile) || !fs.statSync(resolvedFile).isFile()) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
     return;
   }
   res.writeHead(200, {
-    "Content-Type": mimeTypes[path.extname(file)] ?? "application/octet-stream",
+    "Content-Type": mimeTypes[path.extname(resolvedFile)] ?? "application/octet-stream",
     "X-Content-Type-Options": "nosniff"
   });
-  fs.createReadStream(file).pipe(res);
+  fs.createReadStream(resolvedFile).pipe(res);
 }
 
 loadLocalEnv();
