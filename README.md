@@ -2,6 +2,10 @@
 
 SwapBrief explains a proposed Solana swap before you approve it. CoinGecko context, Jupiter's live order, and the decoded unsigned transaction are shown as separate sources. Your wallet signs; SwapBrief never holds keys or submits a trade without your explicit approval.
 
+## In-app guide
+
+The [live app](https://swapbrief.vercel.app/) includes a [step-by-step guide](https://swapbrief.vercel.app/#how-it-works), [usage documentation](https://swapbrief.vercel.app/#docs), and [FAQ](https://swapbrief.vercel.app/#faq). The guide explains the wallet, quote, instruction review, and explicit approval flow; the FAQ covers custody, source separation, missing data, and the limits of transaction interpretation.
+
 ## Product preview
 
 Screenshot placeholders (replace these with captures from the deployed app):

@@ -36,7 +36,7 @@ button, select { cursor: pointer; }
 a { color: inherit; }
 .tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
 .font-mono { font-family: var(--font-mono); }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
@@ -561,18 +561,29 @@ h1, h2, h3, p { margin-top: 0; }
 .context-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
 .context-foot #context-stale { color: var(--warning); }
 
-.how-grid {
+.how-grid, .docs-section, .faq-section {
   width: min(var(--content), calc(100% - 64px));
   margin: 0 auto;
   padding: 89px 0 96px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 38px;
 }
-.how-grid article { padding-top: 17px; border-top: 1px solid var(--line); }
+.how-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+.how-steps article, .docs-grid article { padding-top: 17px; border-top: 1px solid var(--line); }
 .step-number { color: var(--blue-ink); font-family: var(--font-mono); font-size: 10px; }
-.how-grid h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -.03em; }
-.how-grid p { max-width: 300px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.how-steps h3, .docs-grid h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -.03em; }
+.how-steps p, .docs-grid p { max-width: 300px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.docs-section { padding-top: 36px; }
+.docs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 35px 48px; }
+.docs-grid article { padding-top: 17px; }
+.docs-link { min-height: 44px; margin-top: 31px; display: inline-flex; align-items: center; gap: 8px; color: var(--blue-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+.docs-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.faq-section { padding-top: 36px; padding-bottom: 96px; }
+.faq-list { max-width: 850px; border-top: 1px solid var(--line); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list summary { min-height: 60px; padding: 14px 4px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--ink); cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; color: var(--blue-ink); font-family: var(--font-mono); font-size: 18px; font-weight: 400; }
+.faq-list details[open] summary::after { content: "−"; }
+.faq-list details p { max-width: 720px; margin: 0; padding: 0 36px 20px 4px; color: var(--muted); font-size: 13px; line-height: 1.75; }
 .site-footer {
   min-height: 82px;
   width: min(var(--content), calc(100% - 64px));
@@ -587,9 +598,12 @@ h1, h2, h3, p { margin-top: 0; }
 .footer-brand .brand-mark { width: 25px; height: 25px; font-size: 15px; }
 .site-footer p, .footer-network { margin: 0; color: var(--muted); font-size: 10px; }
 .footer-network { white-space: nowrap; }
+.footer-links { display: flex; align-items: center; gap: 15px; }
+.footer-links a { min-height: 40px; display: inline-flex; align-items: center; color: var(--muted); font-size: 11px; text-decoration: none; }
+.footer-links a:hover { color: var(--blue-ink); }
 
 @media (max-width: 900px) {
-  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .site-footer { width: calc(100% - 48px); }
+  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .docs-section, .faq-section, .site-footer { width: calc(100% - 48px); }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(330px, .9fr); gap: 30px; }
   .hero h1 { font-size: clamp(40px, 6vw, 55px); }
   .source-strip { flex-wrap: wrap; justify-content: flex-start; padding: 18px 0; column-gap: 24px; row-gap: 14px; }
@@ -597,9 +611,10 @@ h1, h2, h3, p { margin-top: 0; }
   .workspace { grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr); gap: 14px; }
   .swap-card, .brief-card { padding: 20px; }
   .context-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 }
 @media (max-width: 680px) {
-  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .site-footer { width: calc(100% - 36px); }
+  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .docs-section, .faq-section, .site-footer { width: calc(100% - 36px); }
   .site-header { min-height: 68px; gap: 12px; }
   .main-nav { display: none; }
   .header-actions { margin-left: auto; gap: 9px; }
@@ -625,14 +640,21 @@ h1, h2, h3, p { margin-top: 0; }
   .context-card { padding: 18px; }
   .context-input-row { align-items: stretch; flex-direction: column; }
   .context-input-row .button { width: 100%; }
-  .how-grid { padding: 70px 0; grid-template-columns: 1fr; gap: 24px; }
-  .how-grid article { padding-top: 14px; }
-  .how-grid h3 { margin-top: 8px; }
+  .how-grid { padding: 70px 0; }
+  .how-steps { grid-template-columns: 1fr; gap: 24px; }
+  .how-steps article, .docs-grid article { padding-top: 14px; }
+  .how-steps h3, .docs-grid h3 { margin-top: 8px; }
+  .docs-section, .faq-section { padding-top: 26px; padding-bottom: 70px; }
+  .docs-grid { grid-template-columns: 1fr; gap: 24px; }
+  .faq-list summary { font-size: 13px; }
+  .faq-list details p { font-size: 12px; }
   .site-footer { min-height: 105px; flex-wrap: wrap; justify-content: space-between; padding: 18px 0; row-gap: 8px; }
   .site-footer p { order: 3; width: 100%; }
+  .footer-links { order: 2; gap: 10px; }
+  .footer-network { order: 4; width: 100%; }
 }
 @media (max-width: 390px) {
-  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .site-footer { width: calc(100% - 28px); }
+  .site-header, .hero, .source-strip, .brief-section, .context-section, .how-grid, .docs-section, .faq-section, .site-footer { width: calc(100% - 28px); }
   .network-label { font-size: 9px; }
   .network-dot { width: 6px; height: 6px; }
   .brand { gap: 7px; font-size: 14px; }

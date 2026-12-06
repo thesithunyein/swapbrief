@@ -49,7 +49,16 @@ const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 if (!css.includes("#5167FC")) {
   throw new Error("Build check failed. The selected brand blue is missing from styles.css.");
 }
-for (const requiredText of ["CoinGecko", "Jupiter", "Your transaction, in plain language", "Sign and execute in wallet"]) {
+for (const requiredText of [
+  "CoinGecko",
+  "Jupiter",
+  "Your transaction, in plain language",
+  "Sign and execute in wallet",
+  'id="how-it-works"',
+  'id="docs"',
+  'id="faq"',
+  "Does connecting my wallet approve a swap?"
+]) {
   if (!html.includes(requiredText)) {
     throw new Error(`Build check failed. Missing UI text: ${requiredText}`);
   }
