@@ -90,9 +90,15 @@
           </div>
           <div class="brief-empty" id="instruction-empty">
             <div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span></div>
-            <p class="empty-title">Your transaction review</p>
-            <p class="empty-copy" id="instruction-empty-copy">Get a quote to see its instructions here. Unknown programs are shown by address.</p>
+            <p class="empty-kicker">TRANSACTION REVIEW</p>
+            <p class="empty-title">Know what you’re approving</p>
+            <p class="empty-copy" id="instruction-empty-copy">Your estimate is ready. A transaction review is created only when you choose to build an order.</p>
             <button class="button button-small button-outline hidden" id="review-connect-wallet" type="button">Connect wallet to review</button>
+            <ol class="review-steps" aria-label="Steps to review a swap">
+              <li><span class="review-step-number" id="review-step-wallet-number" aria-hidden="true">01</span><span class="review-step-copy"><strong id="review-step-wallet-title">Connect a wallet</strong><small id="review-step-wallet-copy">Only needed to prepare a transaction.</small></span></li>
+              <li><span class="review-step-number">02</span><span class="review-step-copy"><strong>Build an order</strong><small>Creates an unsigned transaction for review.</small></span></li>
+              <li><span class="review-step-number">03</span><span class="review-step-copy"><strong>Inspect before signing</strong><small>Review amounts and instructions in the app and wallet.</small></span></li>
+            </ol>
           </div>
           <div class="instruction-panel hidden" id="instruction-panel">
             <div class="instruction-summary"><span id="instruction-count">0 instructions</span><span class="source-chip">UNSIGNED ORDER</span></div>

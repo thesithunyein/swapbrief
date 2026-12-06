@@ -195,6 +195,18 @@ function renderWallet() {
   refs.walletConnect = null;
 }
 
+function updateReviewWalletStep() {
+  const connected = Boolean(walletAddress && walletProvider);
+  const number = $("review-step-wallet-number");
+  if (number) number.dataset.complete = String(connected);
+  setText(number, connected ? "✓" : "01");
+  setText($("review-step-wallet-title"), connected ? "Wallet connected" : "Connect a wallet");
+  setText(
+    $("review-step-wallet-copy"),
+    connected ? "Ready to build an order for this wallet." : "Only needed to prepare a transaction."
+  );
+}
+
 async function connectWallet() {
   if (busy) return;
   const provider = getProvider();
@@ -213,6 +225,7 @@ async function connectWallet() {
     walletAddress = new web3.PublicKey(address).toBase58();
     provider.on?.("accountChanged", onWalletAccountChanged);
     renderWallet();
+    updateReviewWalletStep();
     setInlineState(refs.quoteState, "Wallet connected.", "success");
     if (currentOrder?.quoteOnly) {
       refs.reviewConnectWallet.textContent = "Build transaction for review";
@@ -235,6 +248,7 @@ function onWalletAccountChanged(publicKey) {
   if (!walletAddress) walletProvider = null;
   scheduleQuoteRefresh("Wallet changed. Refreshing estimate…");
   renderWallet();
+  updateReviewWalletStep();
   if (walletAddress) void loadBalance();
 }
 
@@ -281,7 +295,7 @@ function invalidateOrder(message = "") {
   refs.quoteHelp.classList.remove("hidden");
   refs.instructionPanel.classList.add("hidden");
   refs.instructionEmpty.classList.remove("hidden");
-  refs.instructionEmptyCopy.textContent = "Get a quote to see its instructions here. Unknown programs are shown by address.";
+  refs.instructionEmptyCopy.textContent = "A transaction review appears here only after you build a wallet-bound order. Estimates never create transactions.";
   refs.reviewConnectWallet.disabled = false;
   refs.reviewConnectWallet.removeAttribute("aria-busy");
   refs.reviewConnectWallet.classList.add("hidden");
@@ -470,8 +484,8 @@ async function requestQuote(event) {
     refs.instructionPanel.classList.add("hidden");
     refs.instructionEmpty.classList.remove("hidden");
     refs.instructionEmptyCopy.textContent = walletAddress && walletProvider
-      ? "This estimate has no transaction attached. Build a fresh order when you want to inspect its exact instructions."
-      : "This estimate has no transaction attached. Connect a wallet when you want to inspect its exact instructions.";
+      ? "Your estimate remains visible. Build a wallet-bound order when you want to inspect its exact instructions."
+      : "Your estimate is ready. Connect a wallet only if you want to build and inspect an unsigned transaction.";
     refs.reviewConnectWallet.textContent = walletAddress && walletProvider
       ? "Build transaction for review"
       : "Connect wallet to review";
@@ -485,6 +499,7 @@ async function requestQuote(event) {
     if (requestId === orderRequestId) {
       setInlineState(refs.quoteState, error?.message || "Could not create a Jupiter order. Retry with a fresh request.", "error");
       refs.outputAmount.textContent = "—";
+      refs.instructionEmptyCopy.textContent = "No estimate is available yet. Check the amount or connection, then select Get quote to retry.";
     }
   } finally {
     if (requestId === orderRequestId) {
@@ -1056,6 +1071,7 @@ refs.headerActions.addEventListener("click", async (event) => {
       walletAddress = "";
       scheduleQuoteRefresh("Wallet disconnected. Refreshing estimate…");
       renderWallet();
+      updateReviewWalletStep();
       setText($("input-balance"), "Wallet balance not loaded");
     }
   }
@@ -1090,6 +1106,7 @@ web3Ready = import(DECODER_URL)
       walletProvider = provider;
       walletAddress = new web3.PublicKey(provider.publicKey.toString()).toBase58();
       renderWallet();
+      updateReviewWalletStep();
       void loadBalance();
     }
   })
