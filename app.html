@@ -24,7 +24,6 @@
       <a href="/">Home</a>
       <a href="/about">About</a>
       <a href="/docs">Docs</a>
-      <a href="/#faq">FAQ</a>
     </nav>
     <div class="header-actions">
       <span class="network-label"><span class="network-dot" aria-hidden="true"></span> Solana mainnet</span>
@@ -120,127 +119,39 @@
           </div>
         </section>
       </div>
-    </section>
 
-    <section class="context-section" id="market-context" aria-labelledby="context-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> MARKET CONTEXT</p>
-          <h2 id="context-heading">Look beyond the quote.</h2>
-        </div>
-        <p>CoinGecko data is context only. It does not simulate your transaction or tell you whether a token is safe.</p>
-      </div>
-      <div class="context-card">
-        <div class="context-controls">
-          <label for="context-address">Solana token mint</label>
-          <div class="context-input-row">
-            <input id="context-address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Paste a Solana token mint address">
-            <button class="button button-outline" id="context-button" type="button">Load CoinGecko context</button>
+      <details class="context-disclosure">
+        <summary>
+          <span>Optional CoinGecko lookup</span>
+          <span class="context-disclosure-note">Separate from your swap quote</span>
+        </summary>
+        <div class="context-card">
+          <div class="context-controls">
+            <label for="context-address">Solana token mint</label>
+            <div class="context-input-row">
+              <input id="context-address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Paste a Solana token mint address">
+              <button class="button button-outline" id="context-button" type="button">Load CoinGecko context</button>
+            </div>
+            <p class="field-help">Address is sent only to SwapBrief’s server proxy and CoinGecko. It is not stored. This context is not automatically tied to your selected swap pair.</p>
           </div>
-          <p class="field-help">Address is sent only to SwapBrief’s server proxy and CoinGecko. It is not stored. This context is not automatically tied to your selected swap pair.</p>
-        </div>
-        <div class="context-state" id="context-state" role="status" aria-live="polite">No token context loaded.</div>
-        <div class="context-data hidden" id="context-data">
-          <div class="context-title"><div><span class="context-symbol" id="context-symbol">—</span><span class="context-name" id="context-name">—</span></div><span class="source-chip">COINGECKO</span></div>
-          <div class="context-grid">
-            <div><span>Price</span><strong id="context-price">—</strong></div>
-            <div><span id="context-market-cap-label">Market cap</span><strong id="context-market-cap">—</strong></div>
-            <div><span>24h volume</span><strong id="context-volume">—</strong></div>
-            <div><span>Total reserve</span><strong id="context-reserve">—</strong></div>
-            <div><span>GT verified</span><strong id="context-verified">Unknown</strong></div>
-            <div><span>GT score <small>(not a safety rating)</small></span><strong id="context-score">Unknown</strong></div>
-            <div><span>Mint authority</span><strong id="context-mint-authority">Unknown</strong></div>
-            <div><span>Freeze authority</span><strong id="context-freeze-authority">Unknown</strong></div>
+          <div class="context-state" id="context-state" role="status" aria-live="polite">No token context loaded.</div>
+          <div class="context-data hidden" id="context-data">
+            <div class="context-title"><div><span class="context-symbol" id="context-symbol">—</span><span class="context-name" id="context-name">—</span></div><span class="source-chip">COINGECKO</span></div>
+            <div class="context-grid">
+              <div><span>Price</span><strong id="context-price">—</strong></div>
+              <div><span id="context-market-cap-label">Market cap</span><strong id="context-market-cap">—</strong></div>
+              <div><span>24h volume</span><strong id="context-volume">—</strong></div>
+              <div><span>Total reserve</span><strong id="context-reserve">—</strong></div>
+              <div><span>GT verified</span><strong id="context-verified">Unknown</strong></div>
+              <div><span>GT score <small>(not a safety rating)</small></span><strong id="context-score">Unknown</strong></div>
+              <div><span>Mint authority</span><strong id="context-mint-authority">Unknown</strong></div>
+              <div><span>Freeze authority</span><strong id="context-freeze-authority">Unknown</strong></div>
+            </div>
+            <div class="pool-line"><span>Top pool</span><strong id="context-pool">Not provided</strong></div>
+            <div class="context-foot"><span id="context-updated">—</span><span id="context-stale" class="hidden">Context may be stale. Refresh before relying on it.</span></div>
           </div>
-          <div class="pool-line"><span>Top pool</span><strong id="context-pool">Not provided</strong></div>
-          <div class="context-foot"><span id="context-updated">—</span><span id="context-stale" class="hidden">Context may be stale. Refresh before relying on it.</span></div>
         </div>
-      </div>
-    </section>
-
-    <section class="how-grid" id="how-it-works" aria-labelledby="how-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> HOW IT WORKS</p>
-          <h2 id="how-heading">See it before you sign.</h2>
-        </div>
-        <p>SwapBrief keeps market context, the proposed order, and your wallet approval distinct from start to finish.</p>
-      </div>
-      <div class="how-steps">
-        <article><span class="step-number">01</span><h3>Connect your wallet.</h3><p>Your public address lets Jupiter prepare an order. Connecting does not approve or sign a transaction.</p></article>
-        <article><span class="step-number">02</span><h3>Get a live quote.</h3><p>Jupiter returns the proposed amounts and an unsigned transaction for the selected SOL/USDC pair.</p></article>
-        <article><span class="step-number">03</span><h3>Review the instructions.</h3><p>SwapBrief decodes the transaction it received. Recognized instructions are explained; unknown programs stay clearly labeled.</p></article>
-        <article><span class="step-number">04</span><h3>Choose whether to sign.</h3><p>Only your wallet can approve the transaction. Review its prompt carefully or reject it; nothing submits on its own.</p></article>
-      </div>
-    </section>
-
-    <section class="docs-section" id="docs" aria-labelledby="docs-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> DOCUMENTATION</p>
-          <h2 id="docs-heading">A practical guide.</h2>
-        </div>
-        <p>What each part of the brief means, what it can’t tell you, and where the data comes from.</p>
-      </div>
-      <div class="docs-grid">
-        <article>
-          <span class="step-number">01 / QUOTE</span>
-          <h3>Start with the proposed swap.</h3>
-          <p>Choose an amount and token pair, connect a Solana wallet, then request a Jupiter quote. The quote is an estimate, not a promise of execution.</p>
-        </article>
-        <article>
-          <span class="step-number">02 / INSTRUCTIONS</span>
-          <h3>Read the transaction summary.</h3>
-          <p>Instruction explanations are generated from the exact unsigned transaction. An unrecognized program is shown by address and is never described as safe.</p>
-        </article>
-        <article>
-          <span class="step-number">03 / CONTEXT</span>
-          <h3>Keep market data in context.</h3>
-          <p>CoinGecko token and pool information is optional and separate from Jupiter’s quote. Entering a mint does not automatically connect its context to your chosen pair.</p>
-        </article>
-        <article>
-          <span class="step-number">04 / LIMITS</span>
-          <h3>Use your wallet as the final check.</h3>
-          <p>This briefing is not a simulation, audit, or safety guarantee. Check the amounts, fees, and every wallet prompt yourself before approving.</p>
-        </article>
-      </div>
-      <a class="docs-link" href="/docs">Read the full project documentation <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="faq-section" id="faq" aria-labelledby="faq-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> FAQ</p>
-          <h2 id="faq-heading">Good to know.</h2>
-        </div>
-        <p>Clear answers about wallet access, data sources, and the limits of a transaction briefing.</p>
-      </div>
-      <div class="faq-list">
-        <details>
-          <summary>Does SwapBrief ever hold my funds or private keys?</summary>
-          <p>No. Your wallet keeps your keys and controls signing. SwapBrief requests an unsigned order and submits it for execution only after you explicitly sign in your wallet.</p>
-        </details>
-        <details>
-          <summary>Does connecting my wallet approve a swap?</summary>
-          <p>No. Connecting shares your public wallet address so the app can request an order. A swap is not signed unless you approve it in your wallet.</p>
-        </details>
-        <details>
-          <summary>Does the instruction summary prove a swap is safe?</summary>
-          <p>No. It explains recognized instruction types and identifies unknown programs, but it is not a complete simulation or security audit. Unknown means unknown; inspect your wallet’s transaction details before signing.</p>
-        </details>
-        <details>
-          <summary>Why are CoinGecko context and the Jupiter quote separate?</summary>
-          <p>They come from different sources and describe different things. CoinGecko provides optional token and pool context; Jupiter provides the proposed order. Neither source is blended into the other.</p>
-        </details>
-        <details>
-          <summary>Why can token context or a quote be unavailable?</summary>
-          <p>CoinGecko context requires a server-side API key configured by the site operator. Quotes require a connected wallet and an available Jupiter response. Missing data is shown as unavailable rather than guessed.</p>
-        </details>
-        <details>
-          <summary>Which network and token pairs are supported?</summary>
-          <p>The current app is built for Solana mainnet and supports SOL and USDC swaps.</p>
-        </details>
-      </div>
+      </details>
     </section>
   </main>
 
@@ -249,9 +160,7 @@
     <p>Independent sources. Explicit unknowns. Your signature, your decision.</p>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/about">About</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#docs">Docs</a>
-      <a href="#faq">FAQ</a>
+      <a href="/docs">Docs</a>
     </nav>
     <span class="footer-network">Built for Solana mainnet</span>
   </footer>

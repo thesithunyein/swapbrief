@@ -67,12 +67,14 @@ for (const [page, requiredText] of [
   [app, "Sign and execute in wallet"],
   [app, 'data-token-icon="input"'],
   [app, 'data-token-icon="output"'],
+  [app, 'class="context-disclosure"'],
+  [app, 'id="context-address"'],
   [app, "static.datapi.jup.ag/token-icons/"],
   [landing, "static.datapi.jup.ag/token-icons/"],
   [landing, "/landing-visuals/swapbrief-crystal.png"],
-  [landing, "/landing-visuals/icon-percent.png"],
-  [landing, "/landing-visuals/icon-chart.png"],
-  [landing, "/landing-visuals/icon-lock.png"],
+  [landing, "/landing-visuals/coingecko-logo.svg"],
+  [landing, "/landing-visuals/jupiter-logo.png"],
+  [landing, "/landing-visuals/wallet-cards.svg"],
   [docs, "SWAPBRIEF DOCUMENTATION"],
   [landing, "Good to know."],
   [about, "What is SwapBrief?"],
@@ -85,14 +87,17 @@ for (const [page, requiredText] of [
 if (/\bfaq\b|frequently asked/i.test(docs)) {
   throw new Error("Build check failed. The documentation page must not include FAQ content.");
 }
+if (/\bmarket context\b|\bhow it works\b|\bfaq\b|\bdocumentation\b/i.test(app)) {
+  throw new Error("Build check failed. The swap app must only contain the swap workflow.");
+}
 if (about.includes("/landing-visuals/")) {
   throw new Error("Build check failed. Landing artwork must not appear on the text-only About page.");
 }
 for (const file of [
   "public/landing-visuals/swapbrief-crystal.png",
-  "public/landing-visuals/icon-lock.png",
-  "public/landing-visuals/icon-percent.png",
-  "public/landing-visuals/icon-chart.png"
+  "public/landing-visuals/coingecko-logo.svg",
+  "public/landing-visuals/jupiter-logo.png",
+  "public/landing-visuals/wallet-cards.svg"
 ]) {
   if (!fs.existsSync(path.join(root, file))) {
     throw new Error(`Build check failed. Missing supplied visual asset: ${file}`);

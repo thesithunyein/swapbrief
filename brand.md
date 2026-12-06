@@ -19,6 +19,12 @@ Minimal, premium, and approachable. Use a charcoal canvas, precise typography, s
 
 Use the exact selected blue. Keep contrast high on the dark surfaces; primary buttons use dark text on blue rather than sacrificing contrast. The logo uses the user's reference's paired diagonal strokes, in the established brand blue.
 
+## Source marks
+
+- CoinGecko: official icon from `static.coingecko.com/gecko-logo-new-color.svg`
+- Jupiter: official icon from `static.jup.ag/jup/icon.png`
+- Wallet: Lucide `wallet-cards` icon, used as a neutral wallet symbol
+
 ## Typography
 
 - **Inter** for interface and display copy.
