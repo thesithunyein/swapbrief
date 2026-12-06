@@ -291,6 +291,7 @@ h1, h2, h3, p { margin-top: 0; }
   z-index: 1;
   object-fit: contain;
 }
+.hero-art .hero-pair-badge { position: absolute; bottom: 20px; left: 22px; z-index: 3; margin-top: 0; }
 @keyframes hero-crystal-enter {
   from { transform: translateY(12px) scale(.985); }
   to { transform: translateY(0) scale(1); }
@@ -811,6 +812,8 @@ h1, h2, h3, p { margin-top: 0; }
   .hero h1 { max-width: 540px; font-size: clamp(43px, 11vw, 61px); }
   .hero-description { max-width: 520px; font-size: 14px; }
   .hero-art { min-height: 350px; }
+  .hero-art .hero-pair-badge { bottom: 16px; left: 14px; }
+  .hero-art .art-footnote { display: none; }
   .source-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 22px 0; gap: 14px; }
   .strip-label { grid-column: 1 / -1; width: auto; }
   .source-item { width: auto; gap: 6px; }
