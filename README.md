@@ -37,7 +37,7 @@ Set `COINGECKO_API_KEY` in `.env.local` for local work and in Vercel Project Set
 
 The app connects to a browser wallet such as Phantom on Solana mainnet. It asks Jupiter Swap API v2 for an unsigned order, decodes the version-0 transaction's top-level program instructions, and displays recognized instruction types alongside explicit unknown-program entries. The user reviews the order and clicks **Sign and execute**; only then does the wallet sign and the server forward the signed transaction plus Jupiter request ID to `/execute`.
 
-SOL and USDC are the initial pair. The browser loads a pinned `@solana/web3.js` release from a public CDN to deserialize Jupiter's version-0 transaction and resolve address lookup tables through Solana's public mainnet RPC. If the CDN or RPC is unavailable, the app does not show an incomplete instruction summary or enable signing. A quote is refreshed after 30 seconds in the app, and Jupiter's execution response and explorer link are shown separately from CoinGecko data.
+SOL and USDC are the initial pair. The browser loads a pinned `@solana/web3.js` release from a public CDN to deserialize Jupiter's version-0 transaction and resolve address lookup tables through PublicNode's public Solana mainnet RPC. If the CDN or RPC is unavailable, the app does not show an incomplete instruction summary or enable signing. A quote is refreshed after 30 seconds in the app, and Jupiter's execution response and explorer link are shown separately from CoinGecko data.
 
 ## Environment variables
 

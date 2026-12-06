@@ -1,6 +1,6 @@
 const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const SOLANA_RPC = "https://api.mainnet-beta.solana.com";
+const SOLANA_RPC = "https://solana-rpc.publicnode.com";
 const TOKEN = {
   SOL: { mint: SOL, decimals: 9 },
   USDC: { mint: USDC, decimals: 6 }
@@ -270,9 +270,8 @@ function setPairSelection(changed) {
 function renderQuote(order, inputSymbol, outputSymbol) {
   const inputDecimals = TOKEN[inputSymbol].decimals;
   const outputDecimals = TOKEN[outputSymbol].decimals;
-  const inputPrice = tokenPriceFromUsd(order.inUsdValue, order.inAmount, inputDecimals);
-  const outputPrice = tokenPriceFromUsd(order.outUsdValue, order.outAmount, outputDecimals)
-    ?? tokenPriceFromUsd(order.inUsdValue, order.outAmount, outputDecimals);
+  const inputPrice = getTokenPrice(inputSymbol, order);
+  const outputPrice = getTokenPrice(outputSymbol, order);
   const formattedInput = numbers.tokenAmount(order.inAmount, inputDecimals, inputPrice, "detailed");
   const formattedOutput = numbers.tokenAmount(order.outAmount, outputDecimals, outputPrice, "detailed");
   refs.outputAmount.textContent = formattedOutput.display;
@@ -371,16 +370,17 @@ async function requestQuote(event) {
     const payload = await response.json().catch(() => null);
     if (requestId !== orderRequestId) return;
     if (!response.ok) throw new Error(payload?.error || `Jupiter request failed (${response.status}).`);
-    if (payload?.source !== "Jupiter" || !payload.requestId || !payload.transaction || !payload.outAmount) {
+    if (payload?.source !== "Jupiter" || !payload.requestId || !payload.transaction || !/^[1-9]\d*$/.test(String(payload.outAmount))) {
       throw new Error("Jupiter did not return a complete executable order. No transaction is available to sign.");
     }
     if (payload.inputMint !== TOKEN[inputSymbol].mint || payload.outputMint !== TOKEN[outputSymbol].mint) {
       throw new Error("The order token pair differs from your selection. No transaction is available to sign.");
     }
+    const receivedAt = Date.now();
     const decoded = await decodeOrder(payload);
     if (requestId !== orderRequestId) return;
     currentOrder = { ...payload, decoded, inputSymbol, outputSymbol };
-    orderCreatedAt = Date.now();
+    orderCreatedAt = receivedAt;
     renderQuote(currentOrder, inputSymbol, outputSymbol);
     renderInstructions(decoded, inputSymbol, outputSymbol);
     refs.instructionEmpty.classList.add("hidden");
@@ -695,6 +695,12 @@ async function signAndExecute() {
     if (transaction.signatures.some((signature) => signature.some((byte) => byte !== 0))) {
       throw new Error("This order is no longer unsigned. Request a fresh order.");
     }
+    const requiredSigners = transaction.message.staticAccountKeys
+      .slice(0, transaction.message.header.numRequiredSignatures);
+    const walletSignerIndex = requiredSigners.findIndex((key) => key.equals(new web3.PublicKey(signingAddress)));
+    if (walletSignerIndex < 0) {
+      throw new Error("Your connected wallet is not a required signer for this order. Do not approve it.");
+    }
     if (typeof order.lastValidBlockHeight === "number") {
       const blockHeight = await createConnection().getBlockHeight("confirmed");
       if (blockHeight > order.lastValidBlockHeight) {
@@ -704,7 +710,7 @@ async function signAndExecute() {
     }
     const signed = await signingWallet.signTransaction(transaction);
     if (!signed?.serialize) throw new Error("The wallet did not return a signed transaction.");
-    if (signed.signatures.every((signature) => signature.every((byte) => byte === 0))) {
+    if (signed.signatures[walletSignerIndex]?.every((byte) => byte === 0)) {
       throw new Error("The wallet returned the transaction without a signature. It was not submitted.");
     }
     signedTransactionReturned = true;

@@ -16,7 +16,7 @@ Minimal, premium, and approachable. Use generous white space, precise typography
 | Muted ink | `#555D73` | Supporting copy |
 | Blue ink | `#3549B5` | Small blue text that needs accessible contrast on white |
 
-Use the exact selected blue. White text on `#5167FC` falls slightly below WCAG AA for normal text, so primary buttons use dark ink on blue rather than sacrificing contrast.
+Use the exact selected blue. White text on `#5167FC` falls slightly below WCAG AA for normal text, so primary buttons use black text on blue rather than sacrificing contrast.
 
 ## Typography
 
