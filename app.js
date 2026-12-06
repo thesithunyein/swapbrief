@@ -2,8 +2,16 @@ const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const SOLANA_RPC = "https://solana-rpc.publicnode.com";
 const TOKEN = {
-  SOL: { mint: SOL, decimals: 9 },
-  USDC: { mint: USDC, decimals: 6 }
+  SOL: {
+    mint: SOL,
+    decimals: 9,
+    icon: "https://static.datapi.jup.ag/token-icons/79a96c7b893fd899512411dd07a8adf6f9e26dd135989f51d46ddb50f0b8bb6c.webp"
+  },
+  USDC: {
+    mint: USDC,
+    decimals: 6,
+    icon: "https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp"
+  }
 };
 const numbers = window.SwapBriefNumbers;
 const PROGRAMS = {
@@ -264,10 +272,19 @@ function setPairSelection(changed) {
     if (changed === "input") refs.outputToken.value = input === "SOL" ? "USDC" : "SOL";
     else refs.inputToken.value = output === "SOL" ? "USDC" : "SOL";
   }
+  renderTokenIcons();
   invalidateOrder("Swap pair changed. Request a fresh quote.");
 }
 
+function renderTokenIcons(inputSymbol = refs.inputToken.value, outputSymbol = refs.outputToken.value) {
+  document.querySelectorAll('[data-token-icon="input"], [data-summary-icon="input"]')
+    .forEach((image) => { image.src = TOKEN[inputSymbol].icon; });
+  document.querySelectorAll('[data-token-icon="output"], [data-summary-icon="output"]')
+    .forEach((image) => { image.src = TOKEN[outputSymbol].icon; });
+}
+
 function renderQuote(order, inputSymbol, outputSymbol) {
+  renderTokenIcons(inputSymbol, outputSymbol);
   const inputDecimals = TOKEN[inputSymbol].decimals;
   const outputDecimals = TOKEN[outputSymbol].decimals;
   const inputPrice = getTokenPrice(inputSymbol, order);
@@ -799,6 +816,7 @@ refs.swapForm.addEventListener("submit", requestQuote);
 refs.inputAmount.addEventListener("input", () => invalidateOrder("Amount changed. Request a fresh quote."));
 refs.inputToken.addEventListener("change", () => setPairSelection("input"));
 refs.outputToken.addEventListener("change", () => setPairSelection("output"));
+renderTokenIcons();
 refs.reviewCheckbox.addEventListener("change", updateOrderAge);
 refs.signButton.addEventListener("click", signAndExecute);
 refs.contextButton.addEventListener("click", loadTokenContext);

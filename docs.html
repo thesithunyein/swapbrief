@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="SwapBrief documentation: how quotes, token context, wallet approval, and transaction reviews work.">
+  <title>SwapBrief Docs — How the brief works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="SwapBrief home">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>SwapBrief</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="#guide">Guide</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <span class="network-label"><span class="network-dot" aria-hidden="true"></span> Solana mainnet</span>
+      <a class="button button-small button-outline" href="/app">Open swap app</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="docs-section docs-page" id="guide" aria-labelledby="docs-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> SWAPBRIEF DOCUMENTATION</p>
+          <h1 id="docs-title">Read the brief with confidence.</h1>
+        </div>
+        <p>Learn what each source provides, how transaction review works, and where the final decision belongs.</p>
+      </div>
+      <div class="docs-grid">
+        <article>
+          <span class="step-number">01 / CONNECT</span>
+          <h3>Connect a Solana wallet.</h3>
+          <p>The app uses your public address to request an order and read your SOL balance. Connecting does not approve or sign anything. Your private key remains in your wallet.</p>
+        </article>
+        <article>
+          <span class="step-number">02 / QUOTE</span>
+          <h3>Request a Jupiter order.</h3>
+          <p>Choose an amount and supported SOL/USDC pair. Jupiter returns the estimated output and unsigned transaction. A quote can change or expire before it executes.</p>
+        </article>
+        <article>
+          <span class="step-number">03 / INSTRUCTIONS</span>
+          <h3>Inspect the exact unsigned transaction.</h3>
+          <p>SwapBrief decodes the transaction returned by Jupiter, resolves address lookup tables, and explains recognized instruction types. Unknown program addresses remain unknown.</p>
+        </article>
+        <article>
+          <span class="step-number">04 / CONTEXT</span>
+          <h3>Use CoinGecko as separate context.</h3>
+          <p>Token and pool details are fetched for the mint you enter. They are timestamped, optional, and not automatically tied to your selected swap pair or Jupiter quote.</p>
+        </article>
+        <article>
+          <span class="step-number">05 / APPROVAL</span>
+          <h3>Review and decide in your wallet.</h3>
+          <p>Check amounts, fees, and every instruction. Only your wallet can sign. SwapBrief submits the signed transaction for execution only after you explicitly approve it.</p>
+        </article>
+        <article>
+          <span class="step-number">06 / LIMITS</span>
+          <h3>Know what this briefing cannot do.</h3>
+          <p>It is not a full transaction simulation, security audit, or guarantee that a token or program is safe. Missing, stale, or unavailable data is not guessed.</p>
+        </article>
+      </div>
+      <p class="docs-disclaimer">Sources stay distinct: CoinGecko provides market context, Jupiter provides the proposed order, and your wallet handles signing.</p>
+      <a class="button button-primary docs-cta" href="/app">Open the swap app <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="faq-section docs-faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> FAQ</p>
+          <h2 id="faq-title">Frequently asked.</h2>
+        </div>
+        <p>Short answers to common questions about SwapBrief.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Does SwapBrief have access to my funds?</summary><p>No. It never receives your private key or controls your wallet. Transactions require an explicit wallet signature.</p></details>
+        <details><summary>Does an instruction explanation mean the transaction is safe?</summary><p>No. It is an explanation of the available transaction instructions, not a safety verdict or complete simulation. Verify the wallet prompt yourself.</p></details>
+        <details><summary>Why is CoinGecko context unavailable?</summary><p>The production site requires the operator’s CoinGecko API key, configured securely in Vercel. When the key or provider is unavailable, the app reports that rather than inventing data.</p></details>
+        <details><summary>Why did my Jupiter quote expire?</summary><p>Quotes are short-lived. Request a fresh quote if the app marks it stale or if you change the amount, pair, or wallet.</p></details>
+        <details><summary>Which tokens are supported?</summary><p>SOL and USDC on Solana mainnet. The token icons shown in the app come from Jupiter’s token metadata.</p></details>
+      </div>
+      <a class="docs-link" href="https://github.com/thesithunyein/swapbrief/blob/main/README.md" target="_blank" rel="noreferrer">Developer setup and API details <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/" aria-label="SwapBrief home"><span class="brand-mark" aria-hidden="true">S</span><span>SwapBrief</span></a>
+    <p>Independent sources. Explicit unknowns. Your signature, your decision.</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="/">Home</a><a href="/app">App</a><a href="#faq">FAQ</a>
+    </nav>
+    <span class="footer-network">Built for Solana mainnet</span>
+  </footer>
+</body>
+</html>

@@ -28,7 +28,14 @@ function loadLocalEnv() {
 }
 
 function serveStatic(req, res, pathname) {
-  const requestedPath = pathname === "/" ? "/index.html" : decodeURIComponent(pathname);
+  const routeAliases = {
+    "/app": "/app.html",
+    "/app/": "/app.html",
+    "/docs": "/docs.html",
+    "/docs/": "/docs.html"
+  };
+  const decodedPath = decodeURIComponent(pathname);
+  const requestedPath = routeAliases[decodedPath] ?? (decodedPath === "/" ? "/index.html" : decodedPath);
   const file = path.resolve(root, `.${requestedPath}`);
   if (!file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

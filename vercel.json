@@ -1,6 +1,14 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/docs", "destination": "/docs.html" }
+  ],
+  "redirects": [
+    { "source": "/app/", "destination": "/app", "permanent": true },
+    { "source": "/docs/", "destination": "/docs", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

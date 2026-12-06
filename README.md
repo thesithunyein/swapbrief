@@ -4,7 +4,9 @@ SwapBrief explains a proposed Solana swap before you approve it. CoinGecko conte
 
 ## In-app guide
 
-The [live app](https://swapbrief.vercel.app/) includes a [step-by-step guide](https://swapbrief.vercel.app/#how-it-works), [usage documentation](https://swapbrief.vercel.app/#docs), and [FAQ](https://swapbrief.vercel.app/#faq). The guide explains the wallet, quote, instruction review, and explicit approval flow; the FAQ covers custody, source separation, missing data, and the limits of transaction interpretation.
+The [landing page](https://swapbrief.vercel.app/) links to the [swap app](https://swapbrief.vercel.app/app) and [documentation](https://swapbrief.vercel.app/docs). The app explains the wallet, quote, instruction review, and explicit approval flow; the docs cover data sources, privacy, missing data, and the limits of transaction interpretation.
+
+The SOL and USDC token icons are served from Jupiter token metadata and are decorative; token names remain visible beside them.
 
 ## Product preview
 

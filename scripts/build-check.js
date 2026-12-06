@@ -7,6 +7,8 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const requiredFiles = [
   "index.html",
+  "app.html",
+  "docs.html",
   "app.js",
   "styles.css",
   "favicon.svg",
@@ -19,6 +21,8 @@ const requiredFiles = [
 ];
 const staticFiles = [
   "index.html",
+  "app.html",
+  "docs.html",
   "app.js",
   "styles.css",
   "favicon.svg",
@@ -44,23 +48,29 @@ for (const file of jsFiles) {
   execFileSync(process.execPath, ["--check", path.join(root, file)], { stdio: "inherit" });
 }
 
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const landing = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const app = fs.readFileSync(path.join(root, "app.html"), "utf8");
+const docs = fs.readFileSync(path.join(root, "docs.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 if (!css.includes("#5167FC")) {
   throw new Error("Build check failed. The selected brand blue is missing from styles.css.");
 }
-for (const requiredText of [
-  "CoinGecko",
-  "Jupiter",
-  "Your transaction, in plain language",
-  "Sign and execute in wallet",
-  'id="how-it-works"',
-  'id="docs"',
-  'id="faq"',
-  "Does connecting my wallet approve a swap?"
+for (const [page, requiredText] of [
+  [landing, "Know what you’re signing"],
+  [landing, 'href="/app"'],
+  [landing, 'href="/docs"'],
+  [app, 'id="swap-form"'],
+  [app, "Your transaction, in plain language"],
+  [app, "Sign and execute in wallet"],
+  [app, 'data-token-icon="input"'],
+  [app, 'data-token-icon="output"'],
+  [app, "static.datapi.jup.ag/token-icons/"],
+  [landing, "static.datapi.jup.ag/token-icons/"],
+  [docs, "SWAPBRIEF DOCUMENTATION"],
+  [docs, "Frequently asked."]
 ]) {
-  if (!html.includes(requiredText)) {
-    throw new Error(`Build check failed. Missing UI text: ${requiredText}`);
+  if (!page.includes(requiredText)) {
+    throw new Error(`Build check failed. Missing page content: ${requiredText}`);
   }
 }
 
