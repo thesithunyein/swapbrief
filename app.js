@@ -84,6 +84,7 @@ let walletAddress = "";
 let currentOrder;
 let orderCreatedAt = 0;
 let orderTimer;
+let quoteRefreshTimer;
 let contextRequestId = 0;
 let orderRequestId = 0;
 let busy = false;
@@ -212,10 +213,11 @@ async function connectWallet() {
     walletAddress = new web3.PublicKey(address).toBase58();
     provider.on?.("accountChanged", onWalletAccountChanged);
     renderWallet();
-    setInlineState(refs.quoteState, "Wallet connected. Check the amount and request a Jupiter order.", "success");
+    setInlineState(refs.quoteState, "Wallet connected.", "success");
     if (currentOrder?.quoteOnly) {
-      refs.reviewConnectWallet.classList.add("hidden");
-      setText(refs.instructionEmptyCopy, "Wallet connected. Get a fresh quote to inspect its transaction instructions.");
+      refs.reviewConnectWallet.textContent = "Build transaction for review";
+      refs.reviewConnectWallet.classList.remove("hidden");
+      setText(refs.instructionEmptyCopy, "Your estimate is still available. Build a fresh order to inspect its transaction instructions.");
     }
     void loadBalance();
   } catch (error) {
@@ -231,7 +233,7 @@ async function connectWallet() {
 function onWalletAccountChanged(publicKey) {
   walletAddress = publicKey ? new web3.PublicKey(publicKey.toString()).toBase58() : "";
   if (!walletAddress) walletProvider = null;
-  invalidateOrder("Wallet changed. Request a fresh quote before signing.");
+  scheduleQuoteRefresh("Wallet changed. Refreshing estimate…");
   renderWallet();
   if (walletAddress) void loadBalance();
 }
@@ -262,6 +264,8 @@ function createConnection() {
 }
 
 function invalidateOrder(message = "") {
+  clearTimeout(quoteRefreshTimer);
+  quoteRefreshTimer = null;
   orderRequestId += 1;
   if (busyMode === "quote") {
     busy = false;
@@ -278,6 +282,8 @@ function invalidateOrder(message = "") {
   refs.instructionPanel.classList.add("hidden");
   refs.instructionEmpty.classList.remove("hidden");
   refs.instructionEmptyCopy.textContent = "Get a quote to see its instructions here. Unknown programs are shown by address.";
+  refs.reviewConnectWallet.disabled = false;
+  refs.reviewConnectWallet.removeAttribute("aria-busy");
   refs.reviewConnectWallet.classList.add("hidden");
   refs.executionSuccess.classList.add("hidden");
   refs.reviewCheckbox.checked = false;
@@ -286,6 +292,15 @@ function invalidateOrder(message = "") {
   refs.instructionList.replaceChildren();
   setInlineState(refs.executeState, "");
   setInlineState(refs.quoteState, message);
+}
+
+function scheduleQuoteRefresh(message) {
+  clearTimeout(quoteRefreshTimer);
+  invalidateOrder(message);
+  quoteRefreshTimer = setTimeout(() => {
+    quoteRefreshTimer = null;
+    refs.swapForm.requestSubmit();
+  }, 700);
 }
 
 function setPairSelection(changed) {
@@ -306,7 +321,7 @@ function setPairSelection(changed) {
     }
   }
   renderTokenIcons();
-  invalidateOrder("Swap pair changed. Request a fresh quote.");
+  scheduleQuoteRefresh("Swap pair changed. Refreshing estimate…");
   if (walletAddress) void loadBalance();
 }
 
@@ -394,8 +409,9 @@ function getTokenPrice(tokenKey, order) {
 
 async function requestQuote(event) {
   event.preventDefault();
+  clearTimeout(quoteRefreshTimer);
+  quoteRefreshTimer = null;
   if (busy) return;
-  const hasWallet = Boolean(walletAddress && walletProvider);
   const inputKey = refs.inputToken.value;
   const outputKey = refs.outputToken.value;
   if (inputKey === outputKey) {
@@ -428,17 +444,14 @@ async function requestQuote(event) {
   busyMode = "quote";
   refs.quoteButton.disabled = true;
   refs.quoteButton.setAttribute("aria-busy", "true");
-  refs.quoteButton.textContent = hasWallet ? "Requesting live order…" : "Requesting live estimate…";
-  setInlineState(refs.quoteState, hasWallet
-    ? "Requesting an executable order from Jupiter."
-    : "Requesting a walletless Jupiter estimate.", "loading");
+  refs.quoteButton.textContent = "Requesting live estimate…";
+  setInlineState(refs.quoteState, "Requesting a Jupiter estimate without building a transaction.", "loading");
   try {
     const params = new URLSearchParams({
       inputMint: inputToken.mint,
       outputMint: outputToken.mint,
       amount
     });
-    if (hasWallet) params.set("taker", walletAddress);
     const response = await fetch(`/api/order?${params}`, { headers: { Accept: "application/json" }, cache: "no-store" });
     const payload = await response.json().catch(() => null);
     if (requestId !== orderRequestId) return;
@@ -449,32 +462,24 @@ async function requestQuote(event) {
     if (payload.inputMint !== inputToken.mint || payload.outputMint !== outputToken.mint) {
       throw new Error("The order token pair differs from your selection. No transaction is available to sign.");
     }
-    if (hasWallet && !payload.transaction) {
-      throw new Error("Jupiter did not return an executable order. No transaction is available to sign.");
-    }
-
-    const quoteOnly = !hasWallet;
+    const quoteOnly = true;
     const receivedAt = Date.now();
-    const decoded = quoteOnly ? null : await decodeOrder(payload);
-    if (requestId !== orderRequestId) return;
-    currentOrder = { ...payload, decoded, inputKey, outputKey, quoteOnly };
+    currentOrder = { ...payload, decoded: null, inputKey, outputKey, quoteOnly };
     orderCreatedAt = receivedAt;
     renderQuote(currentOrder, inputKey, outputKey, quoteOnly);
-    if (decoded) {
-      renderInstructions(decoded, inputKey, outputKey);
-      refs.instructionEmpty.classList.add("hidden");
-      refs.instructionPanel.classList.remove("hidden");
-      refs.reviewConnectWallet.classList.add("hidden");
-      setInlineState(refs.quoteState, "Jupiter returned a live order. Review every instruction and quote detail.", "success");
-    } else {
-      refs.instructionPanel.classList.add("hidden");
-      refs.instructionEmpty.classList.remove("hidden");
-      refs.instructionEmptyCopy.textContent = "This estimate has no transaction attached. Connect a wallet and request a fresh quote to inspect its exact instructions.";
-      refs.reviewConnectWallet.classList.remove("hidden");
-      refs.signButton.disabled = true;
-      setInlineState(refs.quoteState, "Jupiter estimate ready.", "success");
-    }
+    refs.instructionPanel.classList.add("hidden");
+    refs.instructionEmpty.classList.remove("hidden");
+    refs.instructionEmptyCopy.textContent = walletAddress && walletProvider
+      ? "This estimate has no transaction attached. Build a fresh order when you want to inspect its exact instructions."
+      : "This estimate has no transaction attached. Connect a wallet when you want to inspect its exact instructions.";
+    refs.reviewConnectWallet.textContent = walletAddress && walletProvider
+      ? "Build transaction for review"
+      : "Connect wallet to review";
+    refs.reviewConnectWallet.classList.remove("hidden");
+    refs.signButton.disabled = true;
+    setInlineState(refs.quoteState, "Jupiter estimate ready.", "success");
     updateOrderAge();
+    clearInterval(orderTimer);
     orderTimer = setInterval(updateOrderAge, 1000);
   } catch (error) {
     if (requestId === orderRequestId) {
@@ -488,6 +493,96 @@ async function requestQuote(event) {
       refs.quoteButton.disabled = false;
       refs.quoteButton.removeAttribute("aria-busy");
       refs.quoteButton.innerHTML = 'Get quote <span aria-hidden="true">↗</span>';
+    }
+  }
+}
+
+async function requestExecutableOrder() {
+  if (busy || !currentOrder?.quoteOnly) return;
+  if (!walletAddress || !walletProvider) {
+    setInlineState(refs.quoteState, "Connect a Solana wallet before building a transaction order.", "error");
+    return;
+  }
+
+  const inputKey = refs.inputToken.value;
+  const outputKey = refs.outputToken.value;
+  const inputToken = TOKEN[inputKey];
+  const outputToken = TOKEN[outputKey];
+  const signingAddress = walletAddress;
+  let amount;
+  try {
+    amount = parseAmount(refs.inputAmount.value, inputToken.decimals);
+  } catch (error) {
+    setInlineState(refs.quoteState, error.message, "error");
+    return;
+  }
+
+  const requestId = ++orderRequestId;
+  busy = true;
+  busyMode = "quote";
+  refs.quoteButton.disabled = true;
+  refs.quoteButton.setAttribute("aria-busy", "true");
+  refs.quoteButton.textContent = "Building transaction order…";
+  refs.reviewConnectWallet.disabled = true;
+  refs.reviewConnectWallet.setAttribute("aria-busy", "true");
+  refs.reviewConnectWallet.textContent = "Building order…";
+  setInlineState(refs.quoteState, "Requesting an executable order for instruction review.", "loading");
+
+  try {
+    const params = new URLSearchParams({
+      inputMint: inputToken.mint,
+      outputMint: outputToken.mint,
+      amount,
+      taker: signingAddress
+    });
+    const response = await fetch(`/api/order?${params}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    const payload = await response.json().catch(() => null);
+    if (requestId !== orderRequestId) return;
+    if (!response.ok) throw new Error(payload?.error || `Jupiter request failed (${response.status}).`);
+    if (payload?.source !== "Jupiter"
+      || !payload.requestId
+      || !payload.transaction
+      || !/^[1-9]\d*$/.test(String(payload.outAmount))) {
+      throw new Error("Jupiter did not return an executable order. Your estimate is still shown.");
+    }
+    if (payload.inputMint !== inputToken.mint || payload.outputMint !== outputToken.mint) {
+      throw new Error("The returned order does not match your selected pair. Your estimate is still shown.");
+    }
+
+    const decoded = await decodeOrder(payload);
+    if (requestId !== orderRequestId) return;
+    if (walletAddress !== signingAddress) throw new Error("The connected wallet changed. Build a fresh order.");
+
+    currentOrder = { ...payload, decoded, inputKey, outputKey, quoteOnly: false };
+    orderCreatedAt = Date.now();
+    renderQuote(currentOrder, inputKey, outputKey, false);
+    renderInstructions(decoded, inputKey, outputKey);
+    refs.instructionEmpty.classList.add("hidden");
+    refs.instructionPanel.classList.remove("hidden");
+    refs.reviewConnectWallet.classList.add("hidden");
+    setInlineState(refs.quoteState, "Jupiter returned a live order. Review every instruction and quote detail.", "success");
+    clearInterval(orderTimer);
+    updateOrderAge();
+    orderTimer = setInterval(updateOrderAge, 1000);
+  } catch (error) {
+    if (requestId === orderRequestId) {
+      const message = error?.message || "Could not build a transaction order. Your estimate is still shown.";
+      setInlineState(refs.quoteState, message, "error");
+      refs.instructionEmptyCopy.textContent = `No transaction was built. ${message}`;
+      refs.reviewConnectWallet.textContent = "Retry transaction order";
+    }
+  } finally {
+    if (requestId === orderRequestId) {
+      busy = false;
+      busyMode = "";
+      refs.quoteButton.disabled = false;
+      refs.quoteButton.removeAttribute("aria-busy");
+      refs.quoteButton.innerHTML = 'Get quote <span aria-hidden="true">↗</span>';
+      refs.reviewConnectWallet.disabled = false;
+      refs.reviewConnectWallet.removeAttribute("aria-busy");
     }
   }
 }
@@ -959,7 +1054,7 @@ refs.headerActions.addEventListener("click", async (event) => {
     } finally {
       walletProvider = null;
       walletAddress = "";
-      invalidateOrder("Wallet disconnected. Connect again to request a quote.");
+      scheduleQuoteRefresh("Wallet disconnected. Refreshing estimate…");
       renderWallet();
       setText($("input-balance"), "Wallet balance not loaded");
     }
@@ -967,13 +1062,16 @@ refs.headerActions.addEventListener("click", async (event) => {
 });
 
 refs.swapForm.addEventListener("submit", requestQuote);
-refs.inputAmount.addEventListener("input", () => invalidateOrder("Amount changed. Request a fresh quote."));
+refs.inputAmount.addEventListener("input", () => scheduleQuoteRefresh("Amount changed. Refreshing estimate…"));
 refs.inputToken.addEventListener("change", () => setPairSelection("input"));
 refs.outputToken.addEventListener("change", () => setPairSelection("output"));
 renderTokenIcons();
 refs.reviewCheckbox.addEventListener("change", updateOrderAge);
 refs.signButton.addEventListener("click", signAndExecute);
-refs.reviewConnectWallet.addEventListener("click", connectWallet);
+refs.reviewConnectWallet.addEventListener("click", () => {
+  if (walletAddress && walletProvider) void requestExecutableOrder();
+  else void connectWallet();
+});
 refs.contextButton.addEventListener("click", () => { void loadTokenContext(); });
 refs.contextUseInput.addEventListener("click", () => useContextToken("input"));
 refs.contextUseOutput.addEventListener("click", () => useContextToken("output"));
@@ -998,3 +1096,7 @@ web3Ready = import(DECODER_URL)
   .catch(() => {
     setInlineState(refs.quoteState, "The transaction decoder could not load. Check your connection and reload before requesting an order.", "error");
   });
+
+setTimeout(() => {
+  if (!busy && !currentOrder) refs.swapForm.requestSubmit();
+}, 0);

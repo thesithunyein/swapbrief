@@ -63,17 +63,17 @@
         <h2>Start a swap review</h2>
         <ol class="docs-steps">
           <li><strong>Choose a pair and amount.</strong> SOL and USDC are ready to use. To add another token, open CoinGecko context, look up its Solana mint, and choose whether it is the pay or receive token.</li>
-          <li><strong>Select Get quote.</strong> SwapBrief asks Jupiter for a current estimate without requiring a wallet. The output amount appears with the selected receive-token symbol.</li>
-          <li><strong>Connect a Solana wallet when you want transaction review.</strong> The app uses your public address to request an executable order and read your SOL balance. Connecting does not sign a transaction; request a fresh quote after connecting.</li>
-          <li><strong>Read the transaction review.</strong> The app decodes the exact unsigned transaction returned with the order. Unknown program addresses remain clearly identified as unknown.</li>
+          <li><strong>See the live estimate.</strong> SwapBrief automatically requests a walletless Jupiter estimate on load and refreshes it after you change the amount or pair. Select <strong>Get quote</strong> to refresh it manually.</li>
+          <li><strong>Connect a Solana wallet only when you want transaction review.</strong> The app uses your public address to request an executable order and read your SOL balance. Connecting alone does not create or sign a transaction.</li>
+          <li><strong>Build the order for review.</strong> Select <strong>Build transaction for review</strong> to request a wallet-bound order, then inspect the exact unsigned transaction. Unknown program addresses remain clearly identified as unknown.</li>
           <li><strong>Make your own decision.</strong> Mark the review checkbox, select the signing action, and inspect the wallet’s transaction prompt. Reject it if anything does not match your expectations.</li>
         </ol>
-        <p class="docs-callout"><strong>Changing the amount, pair, or wallet invalidates the current order.</strong> Request a fresh quote and review it again before signing.</p>
+        <p class="docs-callout"><strong>Changing the amount, pair, or wallet clears any transaction review.</strong> The estimate refreshes automatically; build and review a new order before signing.</p>
       </section>
 
       <section id="quote">
         <h2>Understand the quote</h2>
-        <p>Without a connected wallet, SwapBrief requests a Jupiter quote without a taker and displays the estimated receive amount. This quote-only response contains no transaction and cannot be signed. After connecting a wallet, request a fresh quote to receive an executable order. Values are estimates and may change before execution; fields Jupiter omits are shown as not provided.</p>
+        <p>SwapBrief always requests its displayed Jupiter estimate without a taker, even when a wallet is connected. The quote-only response contains no transaction and cannot be signed. Select <strong>Build transaction for review</strong> to request a separate wallet-bound order; the estimate remains visible if that request fails, including when the wallet cannot fund the selected amount. Values are estimates and may change before execution; fields Jupiter omits are shown as not provided.</p>
         <div class="docs-table-wrap">
           <table class="docs-table">
             <thead><tr><th scope="col">Field</th><th scope="col">What it means</th></tr></thead>
@@ -150,9 +150,9 @@
       <section id="troubleshooting">
         <h2>Troubleshooting</h2>
         <dl class="docs-troubleshooting">
-          <div><dt>No wallet is detected</dt><dd>You can still request a walletless estimate. Install or unlock a compatible Solana wallet and connect it only when you want instruction review and signing.</dd></div>
-          <div><dt>Jupiter cannot create a quote or order</dt><dd>Check the amount and token pair, then try again after a short wait. Rate limits or provider availability can interrupt requests. An executable order requires a connected wallet.</dd></div>
-          <div><dt>The quote is stale</dt><dd>Request a new quote. Orders are cleared after 30 seconds and after changing the wallet, pair, or amount.</dd></div>
+          <div><dt>No wallet is detected</dt><dd>The app automatically requests a walletless estimate. Install or unlock a compatible Solana wallet and connect it only when you want instruction review and signing.</dd></div>
+          <div><dt>Jupiter cannot create an estimate or order</dt><dd>Check the amount and token pair, then try again after a short wait. Rate limits or provider availability can interrupt requests. If building a wallet-bound order fails, the current estimate remains visible.</dd></div>
+          <div><dt>The quote is stale</dt><dd>Select <strong>Get quote</strong> to refresh the estimate. An executable order cannot be signed after 30 seconds; build a new order for review. Changing the wallet, pair, or amount clears the transaction review and refreshes the estimate.</dd></div>
           <div><dt>Transaction instructions cannot be reviewed</dt><dd>Check your connection and reload so the transaction decoder and lookup tables can load. Do not sign an order that has no complete review.</dd></div>
           <div><dt>CoinGecko context is unavailable</dt><dd>Confirm the mint address and server configuration. A Jupiter estimate for the initial pair can still work; adding a new mint requires CoinGecko token metadata and decimals.</dd></div>
           <div><dt>Execution status is unclear</dt><dd>Check wallet activity and the transaction explorer before retrying. A network timeout does not prove that a signed transaction was not submitted.</dd></div>

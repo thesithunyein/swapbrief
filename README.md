@@ -31,7 +31,7 @@ SwapBrief is for people using Solana wallets who want a clearer explanation of a
 SwapBrief brings three independently sourced views into one review flow:
 
 1. **Market context:** token and pool data from CoinGecko, tied to a selected mint when available.
-2. **Live estimate or order:** a Jupiter Swap API v2 quote can be requested without a wallet; a connected wallet is needed for an executable order.
+2. **Live estimate and order:** a walletless Jupiter estimate appears on app load and refreshes when the amount or pair changes. A connected wallet is needed only when building an executable order for review.
 3. **Transaction briefing:** a deterministic summary of recognized top-level instructions in the exact unsigned version-0 transaction. Unknown programs are shown as unknown, with their program address.
 
 After review, the user explicitly chooses **Sign and execute** in the app and approves signing in their wallet. Only the wallet-signed transaction is forwarded to Jupiter for execution. SwapBrief does not hold keys, sign transactions, or initiate trades on its own.
@@ -51,17 +51,19 @@ SwapBrief is an explainer, not a transaction simulator, auditor, investment reco
 flowchart TD
     M[Look up a Solana mint with CoinGecko] --> T[Add supported mint as pay or receive token]
     T --> U[Choose a pair and amount]
-    U --> C{Wallet connected?}
-    C -->|No| J[Request quote without taker]
+    U --> J[Request estimate without taker]
     J --> Q[Show live estimate; no transaction is created]
-    C -->|Yes| O[Jupiter returns an unsigned order]
+    Q --> C{User wants transaction review?}
+    C -->|No| ESTIMATE[Keep estimate; no wallet needed]
+    C -->|Yes| W[Connect wallet]
+    W --> O[Build wallet-bound unsigned order]
     O --> D[Browser decodes supported top-level instructions]
     D --> R[Review quote, instructions, and unknown programs]
     R --> A{User explicitly approves?}
     A -->|No| X[Stop; wallet does not sign]
     A -->|Yes| S[Wallet signs the transaction]
     S --> E[Server forwards signed transaction to Jupiter execute]
-    E --> DONE[Show Jupiter execution result and explorer link]
+    E --> EXEC_DONE[Show Jupiter execution result and explorer link]
 ```
 
 ### System architecture
@@ -116,11 +118,11 @@ The browser never receives provider API keys. The transaction is not sent to `/a
 
 ## Try a live estimate
 
-1. Open the [swap app](https://swapbrief.vercel.app/app). It starts with **1 SOL → USDC**.
-2. Select **Get quote**. Jupiter returns the current estimated USDC output without requiring a connected wallet.
-3. Connect a wallet and request a fresh quote only if you want to inspect the unsigned transaction and consider signing it.
+1. Open the [swap app](https://swapbrief.vercel.app/app). It starts with **1 SOL → USDC** and requests an estimate automatically.
+2. Read the estimated USDC output. Changing the amount refreshes the estimate; **Get quote** also refreshes it manually. No wallet is needed.
+3. Connect a wallet and select **Build transaction for review** only if you want to inspect the unsigned transaction and consider signing it. A failed order build does not remove the estimate.
 
-The estimate is market-dependent and can change; it is not a transaction or a guaranteed execution result. No wallet signature is requested for a walletless estimate.
+The estimate is market-dependent and can change; it is not a transaction or a guaranteed execution result. No wallet signature is requested for an estimate.
 
 ## Run locally
 
@@ -156,7 +158,7 @@ The app places a linked “On-chain data powered by” CoinGecko attribution bes
 
 ### Jupiter
 
-`/api/order` validates the mint addresses and amount before requesting a Swap API v2 `/order`. Without a connected wallet, SwapBrief omits `taker` and displays Jupiter's estimated output without creating or signing a transaction. With a connected wallet, it supplies the `taker`, decodes the returned unsigned transaction, and enables the explicit review-and-approve flow. After wallet approval and signing, `/api/execute` validates the request shape and forwards only the signed transaction and Jupiter request ID to `/execute`. Jupiter's execution response is shown separately from CoinGecko data.
+`/api/order` validates the mint addresses and amount before requesting a Swap API v2 `/order`. The app requests estimates without `taker` regardless of wallet connection and displays Jupiter's estimated output without creating or signing a transaction. Only the separate **Build transaction for review** action supplies the connected wallet as `taker`, decodes the returned unsigned transaction, and enables the explicit review-and-approve flow. A failed order build leaves the estimate visible. After wallet approval and signing, `/api/execute` validates the request shape and forwards only the signed transaction and Jupiter request ID to `/execute`. Jupiter's execution response is shown separately from CoinGecko data.
 
 ### Solana wallet and instruction review
 
@@ -222,9 +224,10 @@ The current image files are labeled placeholders, not captured product screensho
 ## Demo checklist
 
 - [ ] Open the app and confirm CoinGecko, Jupiter, and execution results have distinct source labels.
-- [ ] Request a Jupiter estimate without connecting and verify the output amount and token are shown.
+- [ ] Confirm the 1 SOL → USDC estimate loads automatically; change the amount and verify it refreshes.
 - [ ] Look up a supported mint with CoinGecko, add it as a pay or receive token, and confirm the context matches the selected mint.
-- [ ] Connect a Solana wallet, request a fresh order, then review amounts, route details, and the instruction summary.
+- [ ] Connect a Solana wallet and select **Build transaction for review**, then review amounts, route details, and the instruction summary.
+- [ ] Use an amount above the connected wallet balance and confirm the estimate remains visible if order building fails.
 - [ ] Confirm unknown programs are visible and not labeled safe.
 - [ ] Reject the wallet prompt once and verify the app does not submit a transaction.
 - [ ] If approving, verify the execution result and explorer link.
