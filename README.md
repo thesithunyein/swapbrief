@@ -116,6 +116,8 @@ The browser never receives provider API keys. The transaction is not sent to `/a
 - `/docs` — product behavior, data sources, limitations, and privacy.
 - `/about` — a short, text-first description of SwapBrief.
 
+> **Status:** From January 2027, CoinGecko token lookup is paused because no CoinGecko API key is configured. The app shows a short notice in that section. Jupiter swap estimates, transaction review and wallet signing work as before.
+
 ## Try a live estimate
 
 1. Open the [swap app](https://swapbrief.vercel.app/app). It starts with **1 SOL → USDC** and requests an estimate automatically.

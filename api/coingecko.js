@@ -19,7 +19,7 @@ module.exports = async function coingecko(req, res) {
   const apiKey = process.env.COINGECKO_API_KEY;
   if (!apiKey) {
     return sendJson(res, 503, {
-      error: "CoinGecko context is not configured. Add COINGECKO_API_KEY in Vercel Environment Variables."
+      error: "CoinGecko token lookup is paused right now. Swap estimates and transaction review still work."
     });
   }
 
